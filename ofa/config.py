@@ -29,6 +29,17 @@ RATING_SCALE = 400.0 / 2.302585092994046  # 400 / ln 10 : theta -> echelle Elo
 CONFIRMATION_START = "2026-11-20T00:00:00+00:00"
 
 
+def mem_available_gb() -> int | None:
+    """MemAvailable AU MOMENT DE L'APPEL, en Go entiers (CLAUDE.md : pas la RAM installee)."""
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) // (1024 * 1024)
+    except OSError:
+        pass
+    return None
+
+
 def _env_int(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 

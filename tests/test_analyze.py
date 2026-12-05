@@ -196,3 +196,57 @@ def test_deux_mesures_identiques_rendent_le_meme_chiffre():
     assert abs(a["ic95"][1] - b["ic95"][1]) < 1e-9, (a["ic95"], b["ic95"])
     assert a["p"] == b["p"]
     assert a["strates"] == b["strates"] and a["joueurs"] == b["joueurs"]
+
+
+def test_vue_attacks_pourcentage_sur_une_vraie_sequence():
+    """Les evenements de cy8VwckqV3, joueur 1, ticks 320-520 : il joue a 15 % tout du long.
+
+    Trois pieges a la fois : chaque attaque sur la terre neutre FUSIONNE avec la precedente (le
+    depart emporte le reste de l'ancienne), deux departs tombent apres le meme echantillon (le
+    stock est deja entame), et un debarquement n'engage pas de troupes au moment ou il arrive.
+    """
+    con = duckdb.connect()
+    con.execute("""create table events (game_id varchar, tick integer, kind varchar, a integer,
+        b integer, troops bigint, front integer, tile bigint, flag boolean)""")
+    con.execute("""create table player_ticks (game_id varchar, tick integer, small_id integer,
+        troops bigint, tiles integer, gold bigint)""")
+    con.execute("create table players (game_id varchar, small_id integer, player_type varchar)")
+    g = "cy8VwckqV3"
+    ev = [
+        (327, "attack_end", 1, 0, 508, 53, None, False),
+        (327, "attack_start", 1, 0, 10542, 34, None, None),
+        (352, "attack_end", 1, 0, 3814, 48, None, False),
+        (352, "attack_start", 1, 0, 14457, 40, None, None),
+        (511, "attack_end", 1, 0, 1533, 70, None, False),
+        (511, "attack_start", 1, 0, 22297, 51, None, None),
+        (514, "attack_end", 1, 0, 21457, 51, None, False),
+        (514, "attack_start", 1, 0, 39155, 45, None, None),
+        (516, "attack_end", 1, 0, 38755, 46, None, False),
+        (516, "attack_start", 1, 0, 54054, 41, None, None),
+        (518, "attack_start", 1, 2, 9000, 12, 777, None),  # debarquement sur le joueur 2
+    ]
+    con.executemany("insert into events values (?, ?, ?, ?, ?, ?, ?, ?, ?)", [(g, *e) for e in ev])
+    con.executemany(
+        "insert into player_ticks values (?, ?, ?, ?, ?, ?)",
+        [
+            (g, 320, 1, 64331, 758, 11800),
+            (g, 350, 1, 71623, 1127, 14800),
+            (g, 510, 1, 139094, 3981, 30800),
+            (g, 510, 2, 40000, 900, 5000),
+        ],
+    )
+    con.executemany("insert into players values (?, ?, ?)", [(g, 1, "HUMAN"), (g, 2, "HUMAN")])
+    con.execute(analyze.ATTACKS_SQL)
+    r = {
+        t: row
+        for t, *row in con.execute(
+            "select tick, fusion, troupes_nouvelles, pct, fin_tick, fin_par_fusion, rapport_force"
+            " from attacks order by tick"
+        ).fetchall()
+    }
+    assert r[327][:2] == [True, 10034]  # 10 542 au depart, dont 508 reportes
+    for t in (327, 352, 511, 514, 516):
+        assert 14.5 < r[t][2] < 15.7, (t, r[t][2])  # 15 % au curseur, rafales comprises
+    assert r[327][3:5] == [352, True]  # finie par fusion dans la suivante, pas abandonnee
+    assert r[518][2] is None  # par la mer : troupes parties au lancement du bateau
+    assert r[518][5] == 9000 / 40000

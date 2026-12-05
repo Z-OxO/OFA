@@ -388,6 +388,41 @@ Sur `events` : `tile` (position de l'unité pour `unit_*`, tuile de départ pour
 `attack_end`), et `flag` sur `attack_end` qui vaut vrai si une **retraite** était en cours — là où
 l'intent `cancel_attack` ne dit que la demande.
 
+### La vue `attacks` (dérivée, une ligne par `attack_start`)
+
+Créée par `analyze.connect` (`ATTACKS_SQL`), sans re-simuler : `events` + `player_ticks` +
+`players`. Le **pourcentage** envoyé n'est nulle part dans le record : le client transmet
+`attackRatio × troupes` en absolu. Trois faits du moteur, mesurés, que la vue traite :
+
+- **Fusion** : relancer une attaque sur une cible déjà attaquée termine l'ancienne et en démarre
+  une nouvelle **au même tick**, qui emporte ses troupes restantes (49 % des départs au portable).
+  `troupes` mélange donc report et renfort ; `pct` ne porte que sur `troupes_nouvelles`, et
+  `fin_par_fusion` distingue une attaque relancée d'une attaque finie.
+- **Stock de référence** : l'échantillon de `player_ticks` **strictement antérieur**, moins les
+  troupes nouvelles des attaques terrestres lancées depuis (`deja_engagees`). Vérifié sur une
+  partie jouée à 15 % : 14,8 à 15,6 %, rafales comprises (`tests/test_analyze.py`). Biais restant :
+  la croissance pendant `decalage` ticks (≤ 9), qui surestime un peu.
+- **Par la mer** (`par_mer`, `tile` non nul) : les troupes sont parties au lancement du bateau,
+  pas au débarquement, donc `pct` est nul.
+
+| colonne | sens |
+| --- | --- |
+| `attaquant`, `cible`, `cible_type` | small IDs ; `NEUTRE` si `cible = 0`, sinon `HUMAN`/`NATION`/`BOT` |
+| `fusion`, `troupes_reportees`, `troupes_nouvelles` | la décomposition ci-dessus |
+| `troupes`, `front_initial` | engagées au départ (report compris), largeur du front |
+| `tick_echantillon`, `decalage`, `troupes_avant`, `tuiles_avant`, `or_avant` | l'état de l'attaquant avant |
+| `attaques_avant`, `deja_engagees` | départs depuis cet échantillon, et leurs troupes nouvelles |
+| `pct` | `100 × troupes_nouvelles / (troupes_avant − deja_engagees)` ; nul par la mer, pour un non-humain (pas de trajectoire) ou si le report dépasse le départ |
+| `cible_troupes`, `cible_tuiles`, `rapport_force` | état de la cible au même échantillon (humains seulement) |
+| `fin_tick`, `duree`, `fin_par_fusion`, `troupes_fin`, `front_max`, `retraite` | la fin appariée |
+
+**Appariement de la fin** : `attack_end` n'a pas d'identifiant. Il est rattaché au départ qui le
+précède immédiatement pour le même couple (attaquant, cible). Deux attaques simultanées sur la même
+cible (terre et mer) laissent la première sans fin plutôt que de lui en donner une fausse.
+
+Au portable : 2 682 573 attaques, `pct` pour 1 032 849 (les attaques terrestres des humains),
+médiane 20,1 % (la valeur par défaut du curseur), 0,4 % au-dessus de 100.
+
 ## Ce que les tables de re-sim ne disent pas
 
 | manque | pourquoi |

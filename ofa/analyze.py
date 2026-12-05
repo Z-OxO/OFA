@@ -30,7 +30,7 @@ import yaml
 if TYPE_CHECKING:
     import duckdb
 
-from .config import CONFIRMATION_START, Config
+from .config import CONFIRMATION_START, Config, mem_available_gb
 
 # `spawn_phase_end` vaut 202 sur les 513 parties re-simulees : un repere constant, anterieur a
 # tout. Les fenetres sont donc en ticks ABSOLUS, jamais en fraction de duree (ADR-0012, piege 1).
@@ -111,6 +111,85 @@ for _i in range(1, PLACEBOS + 1):
         f"hash(game_id || small_id::varchar || 'placebo{_i}') % 2 = 0",
         "t0",
     )
+
+# Une ligne par attaque, derivee de `events` et `player_ticks` sans re-simuler (docs/DATA.md).
+# Le pourcentage n'est pas dans le record : le client envoie `attackRatio * troupes` en absolu.
+# FUSION : relancer une attaque sur une cible deja attaquee termine l'ancienne (`attack_end`) et
+# en demarre une nouvelle au MEME tick, qui emporte ses troupes restantes. Les troupes de
+# `attack_start` melangent donc report et renfort : le pourcentage ne porte que sur les
+# `troupes_nouvelles`, et une fin suivie d'un depart au meme tick est une fusion, pas une fin.
+# Le stock de reference est l'echantillon STRICTEMENT anterieur (`attack_start` et l'echantillon
+# d'un meme tick sont pris apres l'execution, troupes deja retirees), moins les troupes nouvelles
+# des attaques terrestres lancees depuis : verifie sur une partie reglee a 15 %, 14,8 a 15,6 %.
+# Reste un biais : la croissance pendant `decalage` ticks (pct un peu surestime). Par la MER, les
+# troupes sont parties au lancement du bateau, pas au debarquement : pct nul (`par_mer`).
+ATTACKS_SQL = """
+create or replace view attacks as
+with ev as (
+    select game_id, tick, kind, a, b, troops, front, tile, flag,
+        -- a tick egal, la fin AVANT le depart : c'est l'ordre d'une fusion
+        row_number() over (partition by game_id, a, b
+            order by tick, kind = 'attack_start', troops, front, coalesce(tile, -1)) as k
+    from events where kind in ('attack_start', 'attack_end')
+),
+suite as (
+    select *,
+        lag(kind) over w as k_prec, lag(tick) over w as t_prec, lag(troops) over w as tr_prec,
+        lead(kind) over w as k_suiv, lead(tick) over w as t_suiv,
+        lead(troops) over w as tr_suiv, lead(front) over w as fr_suiv, lead(flag) over w as fl_suiv,
+        lead(kind, 2) over w as k_suiv2, lead(tick, 2) over w as t_suiv2
+    from ev
+    window w as (partition by game_id, a, b order by k)
+),
+depart as (
+    select game_id, tick, a, b, troops, front, tile,
+        coalesce(k_prec = 'attack_end' and t_prec = tick, false) as fusion,
+        case when k_prec = 'attack_end' and t_prec = tick then tr_prec else 0 end
+            as troupes_reportees,
+        case when k_suiv = 'attack_end' then t_suiv end as fin_tick,
+        case when k_suiv = 'attack_end' then tr_suiv end as troupes_fin,
+        case when k_suiv = 'attack_end' then fr_suiv end as front_max,
+        case when k_suiv = 'attack_end' then fl_suiv end as retraite,
+        coalesce(k_suiv = 'attack_end' and k_suiv2 = 'attack_start' and t_suiv2 = t_suiv, false)
+            as fin_par_fusion
+    from suite where kind = 'attack_start'
+),
+avant as (
+    select d.*, d.troops - d.troupes_reportees as troupes_nouvelles,
+        s.tick as tick_echantillon, s.troops as troupes_avant, s.tiles as tuiles_avant,
+        s.gold as or_avant
+    from depart d
+    asof left join player_ticks s
+        on s.game_id = d.game_id and s.small_id = d.a and s.tick < d.tick
+),
+rang as (
+    select *,
+        count(*) over w as attaques_avant,
+        coalesce(sum(troupes_nouvelles) filter (where tile is null) over w, 0) as deja_engagees
+    from avant
+    window w as (partition by game_id, a, tick_echantillon order by tick, troops, front,
+        coalesce(tile, -1), b rows between unbounded preceding and 1 preceding)
+)
+select
+    r.game_id, r.tick, r.a as attaquant, r.b as cible,
+    case when r.b = 0 then 'NEUTRE' else coalesce(pc.player_type, '?') end as cible_type,
+    r.tile is not null as par_mer, r.fusion, r.troops as troupes, r.troupes_reportees,
+    r.troupes_nouvelles, r.front as front_initial,
+    r.tick_echantillon, r.tick - r.tick_echantillon as decalage,
+    r.troupes_avant, r.tuiles_avant, r.or_avant, r.attaques_avant, r.deja_engagees,
+    -- troupes_nouvelles < 0 : une fusion dont le report, lu au tick d'avant, depasse le depart
+    -- (les pertes du tick ont mange un petit renfort). Inconnu plutot que faux.
+    case when r.tile is null and r.troupes_nouvelles >= 0 then
+        100.0 * r.troupes_nouvelles / nullif(r.troupes_avant - r.deja_engagees, 0) end as pct,
+    c.troops as cible_troupes, c.tiles as cible_tuiles,
+    1.0 * r.troops / nullif(c.troops, 0) as rapport_force,
+    r.fin_tick, r.fin_tick - r.tick as duree, r.fin_par_fusion, r.troupes_fin, r.front_max,
+    r.retraite
+from rang r
+left join players pc on pc.game_id = r.game_id and pc.small_id = r.b
+left join player_ticks c
+    on c.game_id = r.game_id and c.small_id = r.b and c.tick = r.tick_echantillon
+"""
 
 STRATES_DEFAUT = ("mode", "tier_rating", "tier_size", "git_commit")
 
@@ -297,9 +376,18 @@ def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
     import duckdb
 
     con = duckdb.connect()
+    # Sans plafond, duckdb prend 80 % de la RAM TOTALE : sur les 11 Go du serveur, sans swap, une
+    # exploration sur 47 576 parties l'a rendu injoignable 20 min puis s'est fait tuer. La moitie
+    # de la memoire LIBRE, et le debordement sous data/ (jamais sous parquet/, echange en bloc).
+    gb = mem_available_gb()
+    if gb:
+        con.execute(f"set memory_limit = '{max(1, gb // 2)}GB'")
+    con.execute(f"set temp_directory = '{cfg.data_dir / 'tmp' / 'duckdb'}'")
+    con.execute("set preserve_insertion_order = false")
     for name, rel in VIEWS.items():
         glob = f"{cfg.data_dir / rel}/**/*.parquet"
         con.execute(f"create view {name} as select * from read_parquet('{glob}')")
+    con.execute(ATTACKS_SQL)
     return con
 
 

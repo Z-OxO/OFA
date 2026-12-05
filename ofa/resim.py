@@ -25,6 +25,7 @@ import pyarrow.dataset as ds
 import pyarrow.parquet as pq
 
 from . import engine, index, raw
+from .config import mem_available_gb
 
 # Debit MESURE sur un run complet, geographie comprise et 12 workers en concurrence :
 # 65 ticks/s/coeur (489 parties, 4 820 839 ticks, 20,6 h de CPU). Le J0 mesurait 172 sur une
@@ -409,14 +410,8 @@ def evictions(remaining: dict[str, int], lockfiles: dict[str, str]) -> tuple[lis
 def workers_default() -> int:
     """0,8 Go par worker mesure au J0 : ici c'est la RAM qui plafonne, pas les 20 coeurs."""
     cpus = os.cpu_count() or 1
-    try:
-        for line in Path("/proc/meminfo").read_text().splitlines():
-            if line.startswith("MemAvailable:"):
-                gb = int(line.split()[1]) // (1024 * 1024)
-                return max(1, min(cpus, gb))
-    except OSError:
-        pass
-    return max(1, cpus // 2)
+    gb = mem_available_gb()
+    return max(1, min(cpus, gb)) if gb is not None else max(1, cpus // 2)
 
 
 # --------------------------------------------------------------------------------------
