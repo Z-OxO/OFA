@@ -10,7 +10,8 @@ Spec : [docs/SPEC.md](SPEC.md). Décisions : [docs/adr/](adr/). Perf : [docs/PER
 | J3 Re-simulation | **terminé** — 513/514 (99,81 %), géographie comprise (ADR-0011) | 2026-11-22 |
 | J4 Niveau | **terminé** — log-loss 0,637 contre 0,693, Spearman 0,311 | 2026-11-22 |
 | J4b Nombre de workers | **terminé** — saturation réfutée, aucun changement conservé | 2026-11-22 |
-| J5 Moteur d'analyse | à faire | |
+| J4c Vitesse de re-sim | **livré** — −7,1 % de CPU ; le ×3 n'est pas pris (choix) | 2026-11-23 |
+| J5 Moteur d'analyse | **2 critères sur 3** — moteur livré, 12 hypothèses explorées, aucune confirmation lue | |
 | J6 Site web | à faire | |
 | J7 Mes parties | à faire | |
 | J8 Couche IA | à faire | |
@@ -1066,7 +1067,72 @@ jetable, 1 026 270 ticks, 13 861 925 lignes, 17,5 min de mur à 14 workers :
 | `players` | 19 | 34 548 | oui |
 | `borders` | 6 | 8 472 988 | oui |
 
-## État des machines au 2026-11-23 13h (à lire en début de session)
+## État des machines au 2026-12-05 (à lire en début de session)
+
+**La campagne de re-sim est finie : 47 576 parties valides dans `data/resim` du serveur** (dernier
+Parquet le 2026-12-01 à 20h08), sur 47 599 visées. Il en reste **23** : des échecs dont le statut
+s'est perdu (voir l'incident), qu'une relance `resim --evict --workers 8` retentera en ~20 min.
+Le serveur est au repos, rien ne tourne. Accès et chemins : section du 2026-11-23 ci-dessous.
+
+### L'incident du 2026-11-24 : un journal perdu, des données intactes
+
+- **00h54** : le backfill (`OFA_RATE=4 ofa ingest --backfill`, lancé à la main) tient le verrou
+  d'`index.sqlite` ; `index.resim_record` lève `database is locked` dans le processus PRINCIPAL de
+  la re-sim. `resim_record` n'a aucun délai d'attente : le premier conflit est fatal.
+- Mais `with ProcessPoolExecutor` **attend la fin de tous les lots déjà soumis**, et ce sont les
+  workers qui écrivent les Parquet. La re-sim a donc continué **sept jours sans journal** ; la
+  traceback n'est sortie que le 01/12, à la vidange du pool. `campagne2.log` s'arrête à 1 448
+  parties : c'est le compteur qui est mort, pas le calcul.
+- Le **2026-11-25 à 02h20**, le backfill s'est mis en pause seul (3 erreurs 500 de l'API
+  d'affilée, `~/backfill.log`). Il n'a pas repris.
+- Conséquence : le journal ne connaissait que 1 963 parties, et **une relance aurait rejoué
+  ~45 600 parties, soit 13 jours de calcul pour rien**. Ma première lecture de l'état (« 1 963
+  parties faites ») était fausse pour la même raison : `resim --report` lit le journal, pas
+  `data/resim`.
+- **Réparé le 2026-12-05** par `scratch/rebuild_journal.py` : une partie n'est écrite que si son
+  statut est `ok` (resim.py, `if status == "ok"`), donc sa présence dans les QUATRE tables vaut
+  validation. 45 613 lignes `ok` insérées (`detail` le dit, `wall_s`/`rss_kb`/hashes à NULL), les
+  1 963 d'origine intactes, sauvegarde dans `data/state/index.sqlite.bak-20261205`. Vérifié :
+  `resim --dry-run` → `selected: 23, already_done: 47576`.
+- `resim --report` ne calcule plus le débit que sur les parties chronométrées : sans ça, les
+  lignes reconstruites le divisaient par ~24.
+- **Ce qui reste vrai** : ingest et re-sim ne doivent pas tourner ensemble tant que
+  `resim_record` meurt au premier verrou.
+
+### La mesure qui change le J5 : les intents suffisent-ils, sans re-sim ?
+
+Question de l'utilisateur : viser ~2 M de parties. À 132 parties/h (le débit mesuré du serveur),
+la re-sim complète prendrait **~630 jours** ; le plafond d'optimisation du J4c est ×1,4. Aucune
+source externe n'a l'état en jeu : ofstats.io rejoue lui aussi ses replays à la demande, et l'API
+ne livre que les intents et les stats de fin.
+
+`scratch/accord_intents.py` compare, par humain et par phase du J5, ce que le joueur a ORDONNÉ
+(intents du record) et ce que le moteur a EXÉCUTÉ (events de la re-sim). Sur **47 576 parties,
+1,8 M humains-phases** (513 parties au portable : mêmes chiffres). Kappa sur la définition binaire
+des pré-inscriptions, ouverture / milieu / fin :
+
+| variable | kappa | verdict |
+| --- | --- | --- |
+| villes, ports, usines, défenses, navires, transports | 0,997 à 0,9996 ; 1er tick +2, constant | interchangeable |
+| dons | 0,996 / 0,997 / 0,996 | interchangeable |
+| trahisons | 0,998 / 0,963 / 0,823 | bon sauf en fin (le moteur rompt sans intent) |
+| bombes | 0,909 / 0,996 / 0,997 | bon ; en ouverture la moitié des ordres échouent |
+| attaques sur un joueur | ≥ 1 : 0,986 / 0,938 / 0,938 ; > médiane : 0,87 / 0,79 / 0,94 | moyen en dose |
+| demandes d'alliance | 0,69 / 0,83 / 0,88 | **mauvais tel quel, cause trouvée** |
+| résultats (record contre re-sim) | vivant à la fin 100 % ; mort ±5 ticks (p90 9) ; rang r = 0,990 | `won`, `survived_after`, `rank_pct` sans re-sim |
+
+**Les alliances** : un intent `allianceRequest` vers quelqu'un qui nous a déjà sollicité est une
+**acceptation** (56 213 demandes, 29 253 acceptations, 96 sans suite, au portable). Le PlayerID
+d'un humain est déterministe sans simulation, `PseudoRandom(simpleHash(gameID)).nextID()` dans
+l'ordre des joueurs (`packages/engine/src/GameRunner.ts:73`) : le reclassement est possible, il
+n'est pas encore mesuré.
+
+**La limite** : l'estimateur stratifie toujours sur les tuiles à t0 (`tier_state0`,
+analyze.py `strates_completes`), et l'or (`or-garde-milieu`) est de l'état pur. Ni le record ni
+les intents ne les donnent. Pistes : une re-sim **tronquée à t0** (tick 1 800 = ~15 % d'une
+partie) pour le contrôle, les intents pour le comportement, le record pour le résultat.
+
+## État des machines au 2026-11-23 13h (historique)
 
 **Le serveur** : Debian 12, 8 vCPU, 11 Go de RAM utiles, 118 Go de disque (102 libres).
 `ssh zoxo@103.102.135.140 -p 2223`, projet dans `~/ofa`. `uv` est dans `~/.local/bin`, qui n'est

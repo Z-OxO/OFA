@@ -2,6 +2,10 @@ data/
 scratch/*
 # Le banc du J4b voyage par git : le serveur doit pouvoir refaire la mesure (PERF.md § J4b).
 !scratch/bench_workers.py
+# L'incident du 2026-11-24 (PROGRESS.md) : la reconstruction du journal, et la mesure
+# intents/evenements qui decide de la suite du J5. Les deux tournent sur le serveur.
+!scratch/rebuild_journal.py
+!scratch/accord_intents.py
 .env
 .venv/
 __pycache__/

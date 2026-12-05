@@ -137,9 +137,13 @@ def resim_record(conn: sqlite3.Connection, summary: dict) -> None:
 
 
 def resim_counts(conn: sqlite3.Connection) -> list[tuple]:
-    """(statut, parties, ticks, secondes de mur, pic RSS) : la matiere de PERF.md."""
+    """(statut, parties, ticks, secondes de mur, pic RSS, parties chronometrees) : PERF.md.
+
+    Ticks et mur ne portent que sur les parties chronometrees : les lignes reconstruites le
+    2026-12-05 (scratch/rebuild_journal.py) n'ont pas de `wall_s` et fausseraient le debit."""
     conn.executescript(RESIM_SCHEMA)
     return conn.execute(
-        "SELECT status, count(*), coalesce(sum(ticks), 0), coalesce(sum(wall_s), 0), "
-        "coalesce(max(rss_kb), 0) FROM resim GROUP BY status ORDER BY count(*) DESC"
+        "SELECT status, count(*), coalesce(sum(ticks) FILTER (WHERE wall_s IS NOT NULL), 0), "
+        "coalesce(sum(wall_s), 0), coalesce(max(rss_kb), 0), count(wall_s) "
+        "FROM resim GROUP BY status ORDER BY count(*) DESC"
     ).fetchall()

@@ -244,7 +244,7 @@ def cmd_resim(args) -> int:
             print("aucune re-sim journalisee : lance `uv run ofa resim`")
             return 0
         ok = next((r for r in rows if r[0] == "ok"), None)
-        for status, n, ticks, wall, rss in rows:
+        for status, n, ticks, wall, rss, _ in rows:
             debit = f"{ticks / wall:.0f} ticks/s" if wall else "-"
             print(
                 f"{status:<24} {n:>5}  ({n / total:>6.1%})  {ticks:>10} ticks  "
@@ -253,7 +253,7 @@ def cmd_resim(args) -> int:
         if ok is not None and ok[3]:
             # Un worker rejoue 3600 / (wall / parties) parties par heure.
             print(f"\nvalides : {ok[1]}/{total} = {ok[1] / total:.2%}")
-            print(f"debit : {3600 / (ok[3] / ok[1]):.1f} parties/h/coeur")
+            print(f"debit : {3600 / (ok[3] / ok[5]):.1f} parties/h/coeur ({ok[5]} chronometrees)")
         return 0
     report = resim.resim(
         cfg,
