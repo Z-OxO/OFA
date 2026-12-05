@@ -6,6 +6,7 @@ scratch/*
 # intents/evenements qui decide de la suite du J5. Les deux tournent sur le serveur.
 !scratch/rebuild_journal.py
 !scratch/accord_intents.py
+!scratch/verifier_lectures.py
 .env
 .venv/
 __pycache__/
