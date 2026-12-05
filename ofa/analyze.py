@@ -99,6 +99,64 @@ CANDIDATES: dict[str, tuple[str, str]] = {
         "t1",
     ),
     "beaucoup_de_conquetes": ("conquests > median(conquests) over ()", "t0"),
+    # --- Guide FFA (2026-12-05) : une decision de la partie par candidat. Les quartiles disent
+    # « peu » ou « beaucoup » sans constante ; `rapport_force >= 1` (plus fort que sa cible) et
+    # `allies1 >= 2` sont des seuils de SENS, pas des reglages.
+    # Attaquer : combien, qui, comment.
+    "attaque_legere": ("pct_med <= quantile_cont(pct_med, 0.25) over ()", "t0"),
+    "attaque_lourde": ("pct_med >= quantile_cont(pct_med, 0.75) over ()", "t0"),
+    "frappe_lourde_sur_humain": (
+        "pct_med_humain >= quantile_cont(pct_med_humain, 0.75) over ()",
+        "t0",
+    ),
+    "attaque_de_vrais_humains": ("atk_vrai_humain > median(atk_vrai_humain) over ()", "t0"),
+    "vrai_humain_tot": (
+        "first_atk_vrai_humain_tick is not null"
+        " and first_atk_vrai_humain_tick <= median(first_atk_vrai_humain_tick) over ()",
+        "t0",
+    ),
+    "mange_les_bots": ("atk_bot > median(atk_bot) over ()", "t0"),
+    "bot_tot": (
+        "first_atk_bot_tick is not null"
+        " and first_atk_bot_tick <= median(first_atk_bot_tick) over ()",
+        "t0",
+    ),
+    "attaque_une_nation": ("atk_nation >= 1", "t0"),
+    "attaque_plus_faible": ("rapport_force_med >= 1", "t0"),
+    "se_retire": ("retraites >= 1", "t0"),
+    "relance_ses_attaques": ("relances > median(relances) over ()", "t0"),
+    "debarque": ("debarquements >= 1", "t0"),
+    # Construire : quoi, et quand.
+    "port_tot": (
+        "first_port_tick is not null and first_port_tick <= median(first_port_tick) over ()",
+        "t0",
+    ),
+    "usine_tot": (
+        "first_factory_tick is not null"
+        " and first_factory_tick <= median(first_factory_tick) over ()",
+        "t0",
+    ),
+    "defense_tot": (
+        "first_defense_tick is not null"
+        " and first_defense_tick <= median(first_defense_tick) over ()",
+        "t0",
+    ),
+    "un_silo": ("built_silo >= 1", "t0"),
+    "un_sam": ("built_sam >= 1", "t0"),
+    # Economie et forme du territoire.
+    "commerce": ("trade_gain > median(trade_gain) over ()", "t0"),
+    "piraterie": ("piracy_gain > 0", "t0"),
+    "territoire_compact": ("compact1 > median(compact1) over ()", "t1"),
+    "front_maritime": (
+        "border_sea1 * 1.0 / nullif(border1, 0) > median(border_sea1 * 1.0 / nullif(border1, 0))"
+        " over ()",
+        "t1",
+    ),
+    # Diplomatie et position.
+    "plusieurs_allies": ("allies1 >= 2", "t1"),
+    # Pas d'`embargo` : 771 010 embargos poses par le moteur contre ~1 600 intents (portable).
+    "donne": ("donations >= 1", "t0"),
+    "spawn_cotier": ("spawn_shore", "t0"),
 }
 
 # Le controle negatif permanent (ADR-0012), en SIX tirages et non un seul : avec une centaine de
@@ -235,8 +293,36 @@ win as (
         count(*) filter (where kind = 'donate') as donations,
         min(tick) filter (where kind = 'attack_start' and b <> 0) as first_atk_human_tick,
         min(tick) filter (where kind = 'unit_built' and unit_type = 'City') as first_city_tick,
-        min(tick) filter (where kind = 'alliance_request') as first_ally_tick
+        min(tick) filter (where kind = 'alliance_request') as first_ally_tick,
+        count(*) filter (where kind = 'unit_built' and unit_type = 'Missile Silo') as built_silo,
+        count(*) filter (where kind = 'unit_built' and unit_type = 'SAM Launcher') as built_sam,
+        min(tick) filter (where kind = 'unit_built' and unit_type = 'Port') as first_port_tick,
+        min(tick) filter (where kind = 'unit_built' and unit_type = 'Factory')
+            as first_factory_tick,
+        min(tick) filter (where kind = 'unit_built' and unit_type = 'Defense Post')
+            as first_defense_tick,
+        count(*) filter (where kind = 'embargo' and what = 'start') as embargos
     from events
+    where tick > {t0} and tick <= {t1}
+    group by 1, 2
+),
+-- Les attaques LANCEES, vues par la vue `attacks` (docs/DATA.md) : le pourcentage engage, la
+-- cible par TYPE (`atk_human` ci-dessus compte toute cible non neutre, bots et nations compris),
+-- le rapport de force, les retraites, les relances (fusions) et les debarquements.
+att as (
+    select game_id, attaquant as small_id,
+        median(pct) as pct_med,
+        median(pct) filter (where cible_type = 'HUMAN') as pct_med_humain,
+        count(*) filter (where cible_type = 'HUMAN') as atk_vrai_humain,
+        count(*) filter (where cible_type = 'BOT') as atk_bot,
+        count(*) filter (where cible_type = 'NATION') as atk_nation,
+        min(tick) filter (where cible_type = 'HUMAN') as first_atk_vrai_humain_tick,
+        min(tick) filter (where cible_type = 'BOT') as first_atk_bot_tick,
+        median(rapport_force) filter (where cible_type = 'HUMAN') as rapport_force_med,
+        count(*) filter (where retraite) as retraites,
+        count(*) filter (where fusion) as relances,
+        count(*) filter (where par_mer) as debarquements
+    from attacks
     where tick > {t0} and tick <= {t1}
     group by 1, 2
 ),
@@ -281,6 +367,19 @@ select
     b0.free_border as free0, b0.neighbour_tiles as nb_tiles0,
     s1.tiles as tiles1, s1.gold as gold1, s1.troops as troops1, s1.gold_earned as earned1,
     s1.neighbours as neighbours1, s1.border as border1,
+    s1.allies as allies1, s1.border_sea as border_sea1, s1.border_front as front1,
+    s1.gold_trade - s0.gold_trade as trade_gain, s1.gold_piracy - s0.gold_piracy as piracy_gain,
+    1.0 * s1.tiles
+        / nullif((s1.box_max_x - s1.box_min_x + 1) * (s1.box_max_y - s1.box_min_y + 1), 0)
+        as compact1,
+    coalesce(w.built_silo, 0) as built_silo, coalesce(w.built_sam, 0) as built_sam,
+    w.first_port_tick, w.first_factory_tick, w.first_defense_tick,
+    coalesce(w.embargos, 0) as embargos,
+    t.pct_med, t.pct_med_humain, coalesce(t.atk_vrai_humain, 0) as atk_vrai_humain,
+    coalesce(t.atk_bot, 0) as atk_bot, coalesce(t.atk_nation, 0) as atk_nation,
+    t.first_atk_vrai_humain_tick, t.first_atk_bot_tick, t.rapport_force_med,
+    coalesce(t.retraites, 0) as retraites, coalesce(t.relances, 0) as relances,
+    coalesce(t.debarquements, 0) as debarquements,
     coalesce(w.atk_human, 0) as atk_human, coalesce(w.atk_neutral, 0) as atk_neutral,
     coalesce(w.atk_troops, 0) as atk_troops, coalesce(w.conquests, 0) as conquests,
     coalesce(w.built_city, 0) as built_city, coalesce(w.built_port, 0) as built_port,
@@ -316,6 +415,7 @@ join fin f on f.game_id = p.game_id and f.small_id = s1.small_id
 left join participants pa on pa.game_id = p.game_id and pa.client_id = f.client_id
 left join rating r on r.game_id = p.game_id and r.public_id = pa.public_id
 left join win w on w.game_id = p.game_id and w.small_id = s1.small_id
+left join att t on t.game_id = p.game_id and t.small_id = s1.small_id
 left join b0 on b0.game_id = p.game_id and b0.small_id = s1.small_id
 left join inc i on i.game_id = p.game_id and i.small_id = s1.small_id
 left join apres ap on ap.game_id = p.game_id and ap.small_id = s1.small_id
@@ -394,7 +494,13 @@ def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
 
 
 def build_subjects(
-    con: duckdb.DuckDBPyConnection, *, t0: int, t1: int, population: str, sample: str
+    con: duckdb.DuckDBPyConnection,
+    *,
+    t0: int,
+    t1: int,
+    population: str,
+    sample: str,
+    data_dir: Path | None = None,
 ) -> int:
     """Construit la table de sujets (partie, joueur) pour la fenetre ]t0, t1].
 
@@ -409,8 +515,34 @@ def build_subjects(
         "confirmation": f"start >= {cut}",
         "tout": "true",
     }[sample]
-    con.execute(SUBJECTS_SQL.format(t0=t0, t1=t1, population=population, sample=where))
+    sql = SUBJECTS_SQL.format(t0=t0, t1=t1, population=population, sample=where)
+    # Cache de l'EXPLORATION seule : sur 47 576 parties, construire la table coute ~10 min, et
+    # le criblage, les explorations et les robustesses la relisent des dizaines de fois. Jamais
+    # la confirmation : lue une fois par hypothese, elle n'y gagnerait rien, et sa copie sur disque
+    # serait une lecture hors du journal. La cle couvre la requete ET l'etat des donnees.
+    cache = _subjects_cache(data_dir, sql) if sample == "exploration" and data_dir else None
+    if cache is not None and cache.exists():
+        con.execute(f"create or replace table subjects as select * from read_parquet('{cache}')")
+    else:
+        con.execute(sql)
+        if cache is not None:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            con.execute(f"copy subjects to '{cache}' (format parquet)")
     return con.execute("select count(*) from subjects").fetchone()[0]
+
+
+def _subjects_cache(root: Path, sql: str) -> Path:
+    """data/cache/subjects/<empreinte>.parquet.
+
+    L'empreinte est celle de la requete et de chaque fichier lu (chemin, taille, date) : une
+    re-sim, un rating ou une normalisation de plus change la cle, et l'ancien cache est ignore.
+    """
+    h = hashlib.sha256(sql.encode())
+    for rel in sorted(VIEWS.values()):
+        for f in sorted((root / rel).rglob("*.parquet")):
+            st = f.stat()
+            h.update(f"{f}|{st.st_size}|{st.st_mtime_ns}".encode())
+    return root / "cache" / "subjects" / f"{h.hexdigest()[:24]}.parquet"
 
 
 def cells(
@@ -577,7 +709,9 @@ def screen(
     """
     t0, t1 = PHASES[phase]
     con = connect(cfg)
-    n = build_subjects(con, t0=t0, t1=t1, population=population, sample="exploration")
+    n = build_subjects(
+        con, t0=t0, t1=t1, population=population, sample="exploration", data_dir=cfg.data_dir
+    )
     if not n:
         raise SystemExit("aucun sujet : verifie la population et que la re-sim a tourne")
     out = []
@@ -633,7 +767,9 @@ def run(
     t1 = spec.t1_alt if alt_win and spec.t1_alt else spec.t1
     comportement = spec.comportement_alt if alt_def and spec.comportement_alt else spec.comportement
     con = connect(cfg)
-    n = build_subjects(con, t0=t0, t1=t1, population=spec.population, sample=sample)
+    n = build_subjects(
+        con, t0=t0, t1=t1, population=spec.population, sample=sample, data_dir=cfg.data_dir
+    )
     if not n:
         con.close()
         raise SystemExit(f"aucun sujet dans l'echantillon {sample}")
