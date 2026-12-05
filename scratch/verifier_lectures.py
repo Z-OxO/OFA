@@ -23,7 +23,9 @@ from ofa import analyze
 from ofa.config import load
 
 ROOT = Path(__file__).resolve().parent.parent
-IDS = ("ville-tot-ffa", "alliance-milieu-ffa")
+# transports-milieu-ffa : meme situation, vue apres coup (00h06-00h17, le criblage finit a 00h13).
+# Ajoutee avec l accord de l utilisateur, meme regle.
+IDS = ("ville-tot-ffa", "alliance-milieu-ffa", "transports-milieu-ffa")
 TOL = 1e-9
 
 cfg = load(ROOT)
