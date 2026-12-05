@@ -382,7 +382,9 @@ def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
     gb = mem_available_gb()
     if gb:
         con.execute(f"set memory_limit = '{max(1, gb // 2)}GB'")
-    con.execute(f"set temp_directory = '{cfg.data_dir / 'tmp' / 'duckdb'}'")
+    tmp = cfg.data_dir / "tmp" / "duckdb"
+    tmp.mkdir(parents=True, exist_ok=True)  # duckdb ne cree que le dernier niveau
+    con.execute(f"set temp_directory = '{tmp}'")
     con.execute("set preserve_insertion_order = false")
     for name, rel in VIEWS.items():
         glob = f"{cfg.data_dir / rel}/**/*.parquet"
