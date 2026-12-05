@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -482,7 +483,10 @@ def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
     gb = mem_available_gb()
     if gb:
         con.execute(f"set memory_limit = '{max(1, gb // 2)}GB'")
-    tmp = cfg.data_dir / "tmp" / "duckdb"
+    # Un repertoire PAR PROCESSUS : duckdb nomme ses fichiers temporaires sans pid
+    # (duckdb_temp_storage_S96K-0.tmp), et deux analyses en parallele s'ecrasaient (vecu le
+    # 2026-12-05 : « Corrupt temporary file », des confirmations tuees en route).
+    tmp = cfg.data_dir / "tmp" / "duckdb" / str(os.getpid())
     tmp.mkdir(parents=True, exist_ok=True)  # duckdb ne cree que le dernier niveau
     con.execute(f"set temp_directory = '{tmp}'")
     con.execute("set preserve_insertion_order = false")
