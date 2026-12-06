@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: commerce-milieu-ffa
+enonce: >
+  En FFA, gagner plus d'or par le commerce que la mediane entre le tick 1800 et le tick 6000 va avec un meilleur classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "trade_gain > median(trade_gain) over ()"
+comportement_alt: "trade_gain > quantile_cont(trade_gain, 0.75) over ()"
+resultat: rank_pct
+sens_attendu: "-"
+t0: 1800
+t1: 6000
+t0_alt: 1800
+t1_alt: 4500
+controle: t0
+grappe: public_id
+tick_exemple: 6000
+n_min: 300
+joueurs_min: 100
+# Criblage : -0.0918 [-0.0932 ; -0.0905], bras 160447/320942.

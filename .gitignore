@@ -9,6 +9,7 @@ scratch/*
 !scratch/verifier_lectures.py
 !scratch/verifier_derive.py
 !scratch/comparer_ic.py
+!scratch/preinscrire_serie2.py
 .env
 .venv/
 __pycache__/

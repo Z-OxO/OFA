@@ -444,7 +444,7 @@ where ({population}) and {sample}
 
 # Les fenetres que la couche derivee precalcule : les trois phases, et les fenetres de
 # robustesse des pre-inscriptions. Une autre fenetre se calcule en direct.
-WINDOWS = sorted({*PHASES.values(), (210, 3000), (1800, 4500)})
+WINDOWS = sorted({*PHASES.values(), (210, 3000), (1800, 4500), (6000, 9000)})
 
 
 @dataclass(frozen=True)

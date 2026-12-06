@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: demande-une-alliance-fin-ffa
+enonce: >
+  En FFA, demander au moins une alliance entre le tick 6000 et le tick 12000 va avec un meilleur classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "ally_req >= 1"
+comportement_alt: "ally_req >= 2"
+resultat: rank_pct
+sens_attendu: "-"
+t0: 6000
+t1: 12000
+t0_alt: 6000
+t1_alt: 9000
+controle: t0
+grappe: public_id
+tick_exemple: first_ally_tick
+n_min: 300
+joueurs_min: 100
+# Criblage : -0.0463 [-0.0480 ; -0.0446], bras 43424/69824.

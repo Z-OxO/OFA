@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: attaque-une-nation-ouverture-ffa
+enonce: >
+  En FFA, attaquer au moins une nation entre le tick 210 et le tick 1800 va avec un meilleur classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "atk_nation >= 1"
+comportement_alt: "atk_nation >= 2"
+resultat: rank_pct
+sens_attendu: "-"
+t0: 210
+t1: 1800
+t0_alt: 210
+t1_alt: 3000
+controle: t0
+grappe: public_id
+tick_exemple: 1800
+n_min: 300
+joueurs_min: 100
+# Criblage : -0.0190 [-0.0201 ; -0.0178], bras 463617/798999.

@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: se-retire-fin-ffa
+enonce: >
+  En FFA, ordonner au moins une retraite entre le tick 6000 et le tick 12000 va avec un meilleur classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "retraites >= 1"
+comportement_alt: "retraites >= 2"
+resultat: rank_pct
+sens_attendu: "-"
+t0: 6000
+t1: 12000
+t0_alt: 6000
+t1_alt: 9000
+controle: t0
+grappe: public_id
+tick_exemple: 12000
+n_min: 300
+joueurs_min: 100
+# Criblage : -0.0208 [-0.0234 ; -0.0180], bras 6568/69682.

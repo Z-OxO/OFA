@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: defense-tot-ouverture-ffa
+enonce: >
+  En FFA, construire son premier poste de defense avant la mediane des joueurs entre le tick 210 et le tick 1800 va avec un moins bon classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "first_defense_tick is not null and first_defense_tick <= median(first_defense_tick) over ()"
+comportement_alt: "first_defense_tick is not null and first_defense_tick <= quantile_cont(first_defense_tick, 0.25) over ()"
+resultat: rank_pct
+sens_attendu: "+"
+t0: 210
+t1: 1800
+t0_alt: 210
+t1_alt: 3000
+controle: t0
+grappe: public_id
+tick_exemple: first_defense_tick
+n_min: 300
+joueurs_min: 100
+# Criblage : +0.0626 [+0.0608 ; +0.0641], bras 89496/798939.

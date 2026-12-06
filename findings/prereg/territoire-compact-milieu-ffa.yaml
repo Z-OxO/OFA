@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: territoire-compact-milieu-ffa
+enonce: >
+  En FFA, garder un territoire plus compact que la mediane entre le tick 1800 et le tick 6000 va avec un meilleur classement final parmi les humains, a niveau, etat a la fin de la fenetre et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "compact1 > median(compact1) over ()"
+comportement_alt: "compact1 > quantile_cont(compact1, 0.75) over ()"
+resultat: rank_pct
+sens_attendu: "-"
+t0: 1800
+t1: 6000
+t0_alt: 1800
+t1_alt: 4500
+controle: t1
+grappe: public_id
+tick_exemple: 6000
+n_min: 300
+joueurs_min: 100
+# Criblage : -0.0202 [-0.0211 ; -0.0192], bras 160340/320746.

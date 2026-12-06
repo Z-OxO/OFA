@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: relance-ses-attaques-ouverture-ffa
+enonce: >
+  En FFA, relancer ses attaques en cours plus souvent que la mediane entre le tick 210 et le tick 1800 va avec un moins bon classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "relances > median(relances) over ()"
+comportement_alt: "relances > quantile_cont(relances, 0.75) over ()"
+resultat: rank_pct
+sens_attendu: "+"
+t0: 210
+t1: 1800
+t0_alt: 210
+t1_alt: 3000
+controle: t0
+grappe: public_id
+tick_exemple: 1800
+n_min: 300
+joueurs_min: 100
+# Criblage : +0.0224 [+0.0206 ; +0.0239], bras 393750/798999.

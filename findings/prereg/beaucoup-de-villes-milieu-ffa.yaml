@@ -1,0 +1,21 @@
+# Pre-inscrite le 2026-12-06, AVANT toute mesure sur l'echantillon de confirmation.
+# Deuxieme serie, generee par scratch/preinscrire_serie2.py depuis le criblage (exploration seule).
+# Protocole : docs/SPEC.md § Rigueur, docs/adr/0012-moteur-analyse.md, docs/adr/0015.
+id: beaucoup-de-villes-milieu-ffa
+enonce: >
+  En FFA, construire plus de villes que la mediane entre le tick 1800 et le tick 6000 va avec un meilleur classement final parmi les humains, a niveau, etat de depart et contexte egaux.
+population: "mode = 'Free For All'"
+comportement: "built_city > median(built_city) over ()"
+comportement_alt: "built_city > quantile_cont(built_city, 0.75) over ()"
+resultat: rank_pct
+sens_attendu: "-"
+t0: 1800
+t1: 6000
+t0_alt: 1800
+t1_alt: 4500
+controle: t0
+grappe: public_id
+tick_exemple: 6000
+n_min: 300
+joueurs_min: 100
+# Criblage : -0.0415 [-0.0428 ; -0.0403], bras 121442/320964.
