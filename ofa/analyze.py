@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import sys
 import time
 from dataclasses import dataclass
@@ -497,6 +498,15 @@ def load_spec(root: Path, hid: str) -> Spec:
 
 
 def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
+    return _connect(cfg.data_dir)
+
+
+def _connect(data_dir: Path, files: list[str] | None = None) -> duckdb.DuckDBPyConnection:
+    """`files` : ne lire, dans les tables de re-sim, que ces fichiers (noms relatifs a la table).
+
+    Un lot de re-sim ecrit UN fichier par table, au meme nom dans les quatre, et une partie ne vit
+    que dans un fichier : un paquet de fichiers est donc un paquet de parties entieres.
+    """
     import duckdb
 
     con = duckdb.connect()
@@ -509,13 +519,16 @@ def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
     # Un repertoire PAR PROCESSUS : duckdb nomme ses fichiers temporaires sans pid
     # (duckdb_temp_storage_S96K-0.tmp), et deux analyses en parallele s'ecrasaient (vecu le
     # 2026-12-05 : « Corrupt temporary file », des confirmations tuees en route).
-    tmp = cfg.data_dir / "tmp" / "duckdb" / str(os.getpid())
+    tmp = data_dir / "tmp" / "duckdb" / str(os.getpid())
     tmp.mkdir(parents=True, exist_ok=True)  # duckdb ne cree que le dernier niveau
     con.execute(f"set temp_directory = '{tmp}'")
     con.execute("set preserve_insertion_order = false")
     for name, rel in VIEWS.items():
-        glob = f"{cfg.data_dir / rel}/**/*.parquet"
-        con.execute(f"create view {name} as select * from read_parquet('{glob}')")
+        source = f"'{data_dir / rel}/**/*.parquet'"
+        if files is not None and rel.startswith("resim/"):
+            chemins = [data_dir / rel / f for f in files if (data_dir / rel / f).exists()]
+            source = "[" + ", ".join(f"'{c}'" for c in chemins) + "]"
+        con.execute(f"create view {name} as select * from read_parquet({source})")
     con.execute(ATTACKS_SQL)
     return con
 
@@ -544,14 +557,23 @@ def build_subjects(
     }[sample]
     derived = _derived_path(data_dir, t0, t1) if data_dir else None
     if derived is not None and _derived_fresh(data_dir, derived, t0, t1):
-        base = f"read_parquet('{derived}')"
+        base = f"read_parquet('{derived}/*.parquet')"
     else:
-        if derived is not None and derived.exists():
+        if data_dir is None:  # tables en memoire (tests) ou petites donnees : d'un bloc
+            con.execute(BASE_SQL.format(t0=t0, t1=t1))
+        else:
+            # PAR PAQUETS, jamais d'un bloc : sur 47 576 parties, la base d'un bloc a epuise la
+            # memoire, et son repli a ecrit 50 Go de debordement (2026-12-06).
             print(
-                f"couche derivee perimee pour ]{t0}, {t1}] : calcul direct (ofa analyze derive)",
+                f"couche derivee absente ou perimee pour ]{t0}, {t1}] : calcul par paquets"
+                " (ofa analyze derive l'evite)",
                 file=sys.stderr,
             )
-        con.execute(BASE_SQL.format(t0=t0, t1=t1))
+            tmp = data_dir / "tmp" / f"base-{os.getpid()}-{t0}_{t1}"
+            _write_base(data_dir, t0, t1, tmp)
+            parts = f"read_parquet('{tmp}/*.parquet')"
+            con.execute(f"create or replace table subjects_base as select * from {parts}")
+            shutil.rmtree(tmp)
         base = "subjects_base"
     con.execute(FINAL_SQL.format(base=base, population=population, sample=where))
     return con.execute("select count(*) from subjects").fetchone()[0]
@@ -568,12 +590,36 @@ def _fingerprint(root: Path, t0: int, t1: int) -> str:
 
 
 def _derived_path(root: Path, t0: int, t1: int) -> Path:
-    return root / "derived" / "subjects" / f"{t0}_{t1}.parquet"
+    """Un repertoire par fenetre, un fichier par paquet ; l'empreinte a cote."""
+    return root / "derived" / "subjects" / f"{t0}_{t1}"
+
+
+def _stamp(path: Path) -> Path:
+    return path.parent / f"{path.name}.empreinte"
 
 
 def _derived_fresh(root: Path, path: Path, t0: int, t1: int) -> bool:
-    stamp = path.with_suffix(".empreinte")
-    return path.exists() and stamp.exists() and stamp.read_text() == _fingerprint(root, t0, t1)
+    stamp = _stamp(path)
+    return path.is_dir() and stamp.exists() and stamp.read_text() == _fingerprint(root, t0, t1)
+
+
+# 400 fichiers de re-sim = ~3 200 parties au serveur (des lots de 8) : ~1/15 de la memoire d'un bloc
+CHUNK_FILES = 400
+
+
+def _write_base(data_dir: Path, t0: int, t1: int, outdir: Path) -> int:
+    """BASE_SQL paquet par paquet, un Parquet par paquet dans `outdir`. Rend le nombre de lignes."""
+    ref = data_dir / VIEWS["players"]
+    files = sorted(str(f.relative_to(ref)) for f in ref.rglob("*.parquet"))
+    outdir.mkdir(parents=True, exist_ok=True)
+    lignes = 0
+    for k in range(0, len(files), CHUNK_FILES):
+        con = _connect(data_dir, files[k : k + CHUNK_FILES])
+        con.execute(BASE_SQL.format(t0=t0, t1=t1))
+        con.execute(f"copy subjects_base to '{outdir / f'part-{k // CHUNK_FILES:04d}.parquet'}'")
+        lignes += con.execute("select count(*) from subjects_base").fetchone()[0]
+        con.close()
+    return lignes
 
 
 def derive(cfg: Config) -> list[dict]:
@@ -592,15 +638,14 @@ def derive(cfg: Config) -> list[dict]:
         started = time.monotonic()
         # AVANT le calcul : une re-sim arrivee pendant ne doit pas passer pour couverte
         empreinte = _fingerprint(cfg.data_dir, t0, t1)
-        con = connect(cfg)
-        con.execute(BASE_SQL.format(t0=t0, t1=t1))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        con.execute(f"copy subjects_base to '{tmp}' (format parquet)")
-        lignes = con.execute("select count(*) from subjects_base").fetchone()[0]
-        con.close()
-        tmp.replace(path)
-        path.with_suffix(".empreinte").write_text(empreinte)
+        tmp = path.parent / f"{path.name}.tmp"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        lignes = _write_base(cfg.data_dir, t0, t1, tmp)
+        if path.exists():
+            shutil.rmtree(path)
+        tmp.rename(path)
+        _stamp(path).write_text(empreinte)
         out.append(
             {
                 "fenetre": [t0, t1],
@@ -980,7 +1025,14 @@ def subgroups(cfg: Config, spec: Spec, *, by: str, draws: int) -> list[dict]:
     seuils n'est pas montre : il serait du bruit presente comme un desaccord.
     """
     con = connect(cfg)
-    build_subjects(con, t0=spec.t0, t1=spec.t1, population=spec.population, sample="tout")
+    build_subjects(
+        con,
+        t0=spec.t0,
+        t1=spec.t1,
+        population=spec.population,
+        sample="tout",
+        data_dir=cfg.data_dir,
+    )
     valeurs = [
         r[0]
         for r in con.execute(
@@ -1012,7 +1064,14 @@ def within_player(cfg: Config, spec: Spec, *, draws: int) -> dict:
     un joueur n'y entre que s'il a joue des parties avec ET sans le comportement.
     """
     con = connect(cfg)
-    build_subjects(con, t0=spec.t0, t1=spec.t1, population=spec.population, sample="tout")
+    build_subjects(
+        con,
+        t0=spec.t0,
+        t1=spec.t1,
+        population=spec.population,
+        sample="tout",
+        data_dir=cfg.data_dir,
+    )
     r = measure(
         con,
         comportement=spec.comportement,
@@ -1058,7 +1117,14 @@ def examples(cfg: Config, spec: Spec, *, n: int = 5, seed: int = 20261122) -> di
     le mm:ss disent ou chercher.
     """
     con = connect(cfg)
-    build_subjects(con, t0=spec.t0, t1=spec.t1, population=spec.population, sample="tout")
+    build_subjects(
+        con,
+        t0=spec.t0,
+        t1=spec.t1,
+        population=spec.population,
+        sample="tout",
+        data_dir=cfg.data_dir,
+    )
     tick = spec.tick_exemple or str(spec.t1)
     # Le contre-exemple, c'est le comportement present et le resultat quand meme du mauvais cote
     # de la mediane : il montre que la fiche parle d'une moyenne, pas d'une loi.

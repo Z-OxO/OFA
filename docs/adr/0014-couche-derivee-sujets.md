@@ -41,6 +41,25 @@ dit quand le faire : après une campagne de re-sim, un `rating` ou une normalisa
 
 Le cache de l'exploration seule (commit 29e0132) disparaît : la couche le remplace.
 
+## Par paquets de parties, jamais d'un bloc (ajout du 2026-12-06)
+
+Le premier `derive` sur le serveur a épuisé la mémoire (4,6 Go de plafond) : la vue `attacks`
+(fenêtres sur ~250 M d'événements, jointure ASOF sur ~1 Md de lignes de `player_ticks`) déborde
+mal sur disque. Pire, chaque passe suivante est retombée sur le calcul direct d'un bloc, qui a
+écrit **50 Go** de fichiers temporaires avant que la chaîne soit arrêtée (21 Go libres restants).
+
+Comme tout `BASE_SQL` se calcule partie par partie, il se calcule aussi **paquet par paquet** sans
+changer une ligne. Un lot de re-sim écrit un fichier par table, au même nom dans les quatre, et une
+partie ne vit que dans un fichier. Un paquet de `CHUNK_FILES` = 400 fichiers (~3 200 parties au
+serveur, environ 1/15 de la mémoire) ne lit donc que ses fichiers. `derive` écrit un Parquet par
+paquet dans `data/derived/subjects/<t0>_<t1>/`. Le calcul direct, quand la couche manque, prend le
+même chemin dans un répertoire temporaire. Le calcul d'un bloc ne reste que sans `data_dir` (tests,
+tables en mémoire).
+
+Vérifié au portable en forçant 10 fichiers par paquet (7 paquets) : aucun écart sur les 30
+combinaisons, et le calcul direct par paquets d'une fenêtre non précalculée (]210, 2400]) est
+identique au calcul d'un bloc (10 252 lignes).
+
 ## Ce que la couche n'est pas
 
 Elle couvre **toutes** les parties, confirmation comprise. C'est une couche de données, comme
