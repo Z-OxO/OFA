@@ -5,7 +5,7 @@
   "required": [
     "id", "enonce", "population", "mode_fenetre", "definition", "mesure_resultat",
     "effet", "ic95", "n_observations", "n_joueurs", "n_parties",
-    "niveau_preuve", "raison_niveau", "robustesse", "limites", "exemples", "contre_exemples",
+    "niveau_preuve", "niveau_plafond", "raison_niveau", "robustesse", "limites", "exemples", "contre_exemples",
     "sha_prereg", "genere_le"
   ],
   "additionalProperties": true,
@@ -41,7 +41,10 @@
     "n_observations": {"type": "integer", "minimum": 300},
     "n_joueurs": {"type": "integer", "minimum": 100},
     "n_parties": {"type": "integer", "minimum": 1},
-    "niveau_preuve": {"enum": ["A", "B", "C"]},
+    "niveau_preuve": {"enum": ["A", "B", "C", "en attente de relecture"]},
+    "niveau_plafond": {"enum": ["A", "B", "C"]},
+    "situation_mi_fenetre": {"type": ["object", "null"]},
+    "borne_basse_territoire_final": {"type": ["object", "null"]},
     "raison_niveau": {"type": "string", "minLength": 10},
     "robustesse": {
       "type": "array",

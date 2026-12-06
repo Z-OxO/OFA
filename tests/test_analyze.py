@@ -278,3 +278,27 @@ def test_variance_analytique_concorde_avec_le_bootstrap(habitude):
     ratio = ana["ecart_type"] / boot["ecart_type"]
     assert 0.85 < ratio < 1.15, (ratio, ana, boot)
     assert (ana["ic95"][0] > 0) == (boot["ic95"][0] > 0)  # meme verdict sur le zero
+
+
+def _r(effet, lo, hi):
+    return {"effet": effet, "ic95": [lo, hi]}
+
+
+def test_niveau_exige_la_situation_a_mi_fenetre():
+    """ADR-0016 : un effet qui ne survit pas a situation egale plafonne en C, quoi qu'il arrive.
+
+    C'est le cas de la premiere fiche relue (attaque-plus-faible-ouverture-ffa) : confirmee,
+    coherente par tranche, par map et chez un meme joueur, et pourtant pas un conseil de jeu.
+    """
+    conf = {"echantillon_suffisant": True, **_r(-0.11, -0.113, -0.107)}
+    rob = [_r(-0.10, -0.11, -0.09)]
+    tranches = maps = [_r(-0.1, -0.2, -0.01)]
+    intra = _r(-0.09, -0.093, -0.089)
+    tout_ok = _r(-0.05, -0.07, -0.03) | {"borne_basse": _r(-0.03, -0.04, -0.02)}
+    sans_borne = _r(-0.05, -0.07, -0.03) | {"borne_basse": _r(-0.003, -0.017, 0.012)}
+    assert analyze._niveau(conf, rob, tranches, maps, intra, sans_borne)[0] == "B"
+    assert analyze._niveau(conf, rob, tranches, maps, intra, tout_ok)[0] == "A"
+    assert analyze._niveau(conf, rob, tranches, maps, intra, _r(-0.01, -0.028, 0.003))[0] == "C"
+    assert analyze._niveau(conf, rob, tranches, maps, intra, _r(0.02, 0.01, 0.03))[0] == "C"
+    # le joueur contre lui-meme doit exclure zero, pas seulement avoir le bon signe
+    assert analyze._niveau(conf, rob, tranches, maps, _r(-0.02, -0.05, 0.01), tout_ok)[0] == "B"

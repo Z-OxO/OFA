@@ -427,7 +427,8 @@ def cmd_analyze(args) -> int:
         path = root / "findings" / "cards" / f"{spec.id}.json"
         path.write_text(json.dumps(fiche, ensure_ascii=False, indent=1))
         print(
-            f"{path.relative_to(root)} : niveau {fiche['niveau_preuve']} ({fiche['raison_niveau']})"
+            f"{path.relative_to(root)} : plafond {fiche['niveau_plafond']}, niveau publie apres"
+            f" relecture ({fiche['raison_niveau']})"
         )
         print(
             f"effet {fiche['effet']:+.4f} IC [{fiche['ic95'][0]:+.4f}, {fiche['ic95'][1]:+.4f}]"

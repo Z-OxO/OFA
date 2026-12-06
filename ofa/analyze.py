@@ -270,6 +270,11 @@ with pop as (
 ),
 s0 as (select * from player_ticks where tick = {t0}),
 s1 as (select * from player_ticks where tick = {t1}),
+-- ADR-0016 : la situation au MILIEU de la fenetre. En ouverture, l'etat a t0 = 210 est le meme
+-- pour presque tous (52 tuiles, 27 692 troupes) : il ne controle rien. A mi-fenetre, les joueurs
+-- se sont differencies (armee, terrain, voisins). Controle conservateur : cet etat porte deja une
+-- part de l'effet du comportement, il tend donc a reduire un vrai effet, jamais a en fabriquer.
+smid as (select * from player_ticks where tick = {tmid}),
 -- Une seule passe sur `borders` (46 M de lignes) pour les deux controles de contexte : la terre
 -- libre (b = 0, TerraNullius : de la place ou s'etendre sans combattre) et la force des voisins.
 -- Elle ne connait que les voisins HUMAINS : `player_ticks` n'a pas les nations ni les bots.
@@ -377,6 +382,7 @@ select
     b0.free_border as free0, b0.neighbour_tiles as nb_tiles0,
     s1.tiles as tiles1, s1.gold as gold1, s1.troops as troops1, s1.gold_earned as earned1,
     s1.neighbours as neighbours1, s1.border as border1,
+    smid.tiles as tiles_mid, smid.troops as troops_mid,
     s1.allies as allies1, s1.border_sea as border_sea1, s1.border_front as front1,
     s1.gold_trade - s0.gold_trade as trade_gain, s1.gold_piracy - s0.gold_piracy as piracy_gain,
     1.0 * s1.tiles
@@ -418,10 +424,21 @@ left join participants pa on pa.game_id = p.game_id and pa.client_id = f.client_
 left join rating r on r.game_id = p.game_id and r.public_id = pa.public_id
 left join win w on w.game_id = p.game_id and w.small_id = s1.small_id
 left join att t on t.game_id = p.game_id and t.small_id = s1.small_id
+left join smid on smid.game_id = p.game_id and smid.small_id = s1.small_id
 left join b0 on b0.game_id = p.game_id and b0.small_id = s1.small_id
 left join inc i on i.game_id = p.game_id and i.small_id = s1.small_id
 left join apres ap on ap.game_id = p.game_id and ap.small_id = s1.small_id
 """
+
+
+def tick_milieu(t0: int, t1: int) -> int:
+    """Le milieu de ]t0, t1], sur la grille des 10 ticks (l'etat n'est echantillonne que la)."""
+    return t0 + (t1 - t0) // 20 * 10
+
+
+def base_sql(t0: int, t1: int) -> str:
+    return BASE_SQL.format(t0=t0, t1=t1, tmid=tick_milieu(t0, t1))
+
 
 # Les fenetres de rang et la mediane portent sur la population RETENUE : elles ne peuvent pas
 # etre precalculees. Memes expressions qu'avant le decoupage, memes departages des ex aequo.
@@ -433,6 +450,8 @@ select b.*,
             order by rating_before, game_id, small_id) end as tier_rating,
     ntile(4) over (partition by mode order by tiles0, game_id, small_id) as tier_state0,
     ntile(4) over (partition by mode order by tiles1, game_id, small_id) as tier_state1,
+    ntile(10) over (partition by mode order by tiles_mid, game_id, small_id) as tier_mid,
+    ntile(10) over (partition by mode order by tiles1, game_id, small_id) as tier_fin,
     case
         when coalesce(atk_in_raw, 0) = 0 then 0
         when atk_in_raw <= median(atk_in_raw) over () then 1
@@ -560,7 +579,7 @@ def build_subjects(
         base = f"read_parquet('{derived}/*.parquet')"
     else:
         if data_dir is None:  # tables en memoire (tests) ou petites donnees : d'un bloc
-            con.execute(BASE_SQL.format(t0=t0, t1=t1))
+            con.execute(base_sql(t0, t1))
         else:
             # PAR PAQUETS, jamais d'un bloc : sur 47 576 parties, la base d'un bloc a epuise la
             # memoire, et son repli a ecrit 50 Go de debordement (2026-12-06).
@@ -581,7 +600,7 @@ def build_subjects(
 
 def _fingerprint(root: Path, t0: int, t1: int) -> str:
     """Empreinte de la requete de base et de chaque fichier lu (chemin, taille, date)."""
-    h = hashlib.sha256(BASE_SQL.format(t0=t0, t1=t1).encode())
+    h = hashlib.sha256(base_sql(t0, t1).encode())
     for rel in sorted(VIEWS.values()):
         for f in sorted((root / rel).rglob("*.parquet")):
             st = f.stat()
@@ -615,7 +634,7 @@ def _write_base(data_dir: Path, t0: int, t1: int, outdir: Path) -> int:
     lignes = 0
     for k in range(0, len(files), CHUNK_FILES):
         con = _connect(data_dir, files[k : k + CHUNK_FILES])
-        con.execute(BASE_SQL.format(t0=t0, t1=t1))
+        con.execute(base_sql(t0, t1))
         con.execute(f"copy subjects_base to '{outdir / f'part-{k // CHUNK_FILES:04d}.parquet'}'")
         lignes += con.execute("select count(*) from subjects_base").fetchone()[0]
         con.close()
@@ -843,6 +862,18 @@ def measure(
     return effect(con, draws=draws, seed=seed)
 
 
+def measure_analytique(con: duckdb.DuckDBPyConnection, **kw) -> dict:
+    """`measure` sans bootstrap : le point, puis l'intervalle par linearisation (ADR-0015/0016).
+
+    Pour les verifications d'une fiche (robustesse, tranches, maps, joueur contre lui-meme,
+    situation). Les lectures d'exploration et de confirmation gardent le bootstrap.
+    """
+    r = measure(con, draws=0, **kw)
+    if r["effet"] is not None and r["grappes"] >= 2:
+        r |= variance_analytique(con, r["effet"])
+    return r | {"methode": "analytique"}
+
+
 def bh(ps: list[float]) -> list[float]:
     """Benjamini-Hochberg : p-valeurs ajustees, dans l'ordre d'entree."""
     m = len(ps)
@@ -919,6 +950,7 @@ def run(
     draws: int,
     alt_def: bool = False,
     alt_win: bool = False,
+    analytique: bool = False,
 ) -> dict:
     """Une mesure complete d'une hypothese, sur l'echantillon demande.
 
@@ -935,14 +967,13 @@ def run(
     if not n:
         con.close()
         raise SystemExit(f"aucun sujet dans l'echantillon {sample}")
-    r = measure(
-        con,
+    args = dict(
         comportement=comportement,
         resultat=spec.resultat,
         grappe=spec.grappe,
         strates=spec.strates_completes,
-        draws=draws,
     )
+    r = measure_analytique(con, **args) if analytique else measure(con, draws=draws, **args)
     con.close()
     suffisant = r["n"] >= spec.n_min and r["joueurs"] >= spec.joueurs_min
     return r | {
@@ -1048,13 +1079,12 @@ def subgroups(cfg: Config, spec: Spec, *, by: str, draws: int) -> list[dict]:
     out = []
     for v in valeurs:
         lit = f"'{v}'" if isinstance(v, str) else str(v)
-        r = measure(
+        r = measure_analytique(
             con,
             comportement=spec.comportement,
             resultat=spec.resultat,
             grappe=spec.grappe,
             strates=spec.strates_completes,
-            draws=draws,
             sous_groupe=f"{by} = {lit}",
         )
         if r["n"] >= spec.n_min and r["joueurs"] >= spec.joueurs_min:
@@ -1078,19 +1108,49 @@ def within_player(cfg: Config, spec: Spec, *, draws: int) -> dict:
         sample="tout",
         data_dir=cfg.data_dir,
     )
-    r = measure(
+    # ADR-0016 : le joueur ET la taille de partie. Avec le joueur seul, une partie a 8 et une a
+    # 60 se comparaient, et la chance de position d'une partie a l'autre passait pour un effet.
+    r = measure_analytique(
         con,
         comportement=spec.comportement,
         resultat=spec.resultat,
         grappe=spec.grappe,
-        strates=("public_id",),
-        draws=draws,
+        strates=("public_id", "tier_size"),
     )
     con.close()
     return r
 
 
-def _niveau(conf: dict | None, rob: list[dict], tranches, maps, intra) -> tuple[str, str]:
+def situation(cfg: Config, spec: Spec) -> dict:
+    """L'effet a SITUATION egale au milieu de la fenetre (ADR-0016).
+
+    Les strates de la pre-inscription, plus les deciles de territoire a mi-fenetre (`tier_mid`).
+    Si l'effet ne survit pas, il reflete la situation du joueur (armee, terrain, voisins), pas
+    sa decision : c'est le cas de la premiere fiche relue (attaque-plus-faible-ouverture-ffa).
+    """
+    con = connect(cfg)
+    build_subjects(
+        con,
+        t0=spec.t0,
+        t1=spec.t1,
+        population=spec.population,
+        sample="tout",
+        data_dir=cfg.data_dir,
+    )
+    args = dict(comportement=spec.comportement, resultat=spec.resultat, grappe=spec.grappe)
+    mid = measure_analytique(con, strates=(*spec.strates_completes, "tier_mid"), **args)
+    # La borne basse : a territoire egal en FIN de fenetre. Trop severe (ce territoire est en
+    # partie l'effet du comportement), donc un effet qui y survit est solide ; un effet qui y
+    # meurt peut etre vrai et passer par le territoire. Mesure au portable : -70 % en general,
+    # et defense-tot-ouverture-ffa tombe a zero.
+    fin = measure_analytique(con, strates=(*spec.strates_completes, "tier_fin"), **args)
+    con.close()
+    return mid | {"tick_milieu": tick_milieu(spec.t0, spec.t1), "borne_basse": fin}
+
+
+def _niveau(
+    conf: dict | None, rob: list[dict], tranches, maps, intra, situ: dict | None = None
+) -> tuple[str, str]:
     """Le niveau de preuve de la SPEC, et la raison, calcules et jamais choisis a la main."""
     if conf is None or not conf["echantillon_suffisant"]:
         return "C", "pas de lecture de confirmation valide : association descriptive seulement"
@@ -1104,16 +1164,41 @@ def _niveau(conf: dict | None, rob: list[dict], tranches, maps, intra) -> tuple[
     ]
     if incoherent:
         return "C", f"la robustesse change le sens de l'effet : {', '.join(incoherent)}"
+    # ADR-0016 : a situation egale a mi-fenetre, l'effet doit survivre (meme signe, IC hors de 0).
+    # Sinon il reflete la situation du joueur, pas sa decision : association descriptive (C).
+    situ_ok = (
+        situ is not None
+        and situ["effet"] is not None
+        and situ["ic95"][0] is not None
+        and (situ["effet"] > 0) == (signe > 0)
+        and not situ["ic95"][0] <= 0 <= situ["ic95"][1]
+    )
+    if situ is not None and not situ_ok:
+        return "C", "l'effet ne survit pas a situation egale a mi-fenetre : il reflete la situation"
 
     def coherent(xs) -> bool:
         return bool(xs) and all((x["effet"] > 0) == (signe > 0) for x in xs)
 
     intra_ok = (
-        intra is not None and intra["ic95"][0] is not None and (intra["effet"] > 0) == (signe > 0)
+        intra is not None
+        and intra["ic95"][0] is not None
+        and (intra["effet"] > 0) == (signe > 0)
+        and not intra["ic95"][0] <= 0 <= intra["ic95"][1]
     )
-    if coherent(tranches) and coherent(maps) and intra_ok:
-        return "A", "confirme, coherent par tranche de niveau, par map, et joueur contre lui-meme"
-    return "B", "confirme et ajuste sur le niveau, l'etat et le contexte (strates)"
+    bas = (situ or {}).get("borne_basse")
+    bas_ok = (
+        bas is not None
+        and bas["effet"] is not None
+        and bas["ic95"][0] is not None
+        and (bas["effet"] > 0) == (signe > 0)
+        and not bas["ic95"][0] <= 0 <= bas["ic95"][1]
+    )
+    if coherent(tranches) and coherent(maps) and intra_ok and situ_ok and bas_ok:
+        return "A", (
+            "confirme, coherent par tranche de niveau et par map, joueur contre lui-meme a taille"
+            " de partie egale, et survit a situation egale (mi-fenetre ET territoire final)"
+        )
+    return "B", "confirme et survit a situation egale a mi-fenetre (pas a la borne basse)"
 
 
 def examples(cfg: Config, spec: Spec, *, n: int = 5, seed: int = 20261122) -> dict:
@@ -1185,20 +1270,25 @@ def card(cfg: Config, root: Path, spec: Spec, *, draws: int) -> dict:
         raise SystemExit(f"lance d'abord `ofa analyze explore {spec.id}`")
     rob = []
     if spec.comportement_alt:
-        r = run(cfg, spec, sample="exploration", draws=draws, alt_def=True)
+        r = run(cfg, spec, sample="exploration", draws=draws, alt_def=True, analytique=True)
         rob.append({"test": "autre definition", "definition": r["definition"], **r})
     if spec.t0_alt or spec.t1_alt:
-        r = run(cfg, spec, sample="exploration", draws=draws, alt_win=True)
+        r = run(cfg, spec, sample="exploration", draws=draws, alt_win=True, analytique=True)
         rob.append({"test": "autre fenetre", "fenetre": r["fenetre"], **r})
     tranches = subgroups(cfg, spec, by="tier_rating", draws=draws) if conf else []
     maps = subgroups(cfg, spec, by="map", draws=draws) if conf else []
     intra = within_player(cfg, spec, draws=draws) if conf else None
-    niveau, raison = _niveau(conf, rob, tranches, maps, intra)
+    situ = situation(cfg, spec) if conf else None
+    niveau, raison = _niveau(conf, rob, tranches, maps, intra, situ)
     base = conf or expl
     ex = examples(cfg, spec)
+    # Le verdict de stats-reviewer vit a part, et survit a toute regeneration de la fiche.
+    verdicts = root / "findings" / "relectures" / "niveaux.json"
+    verdict = json.loads(verdicts.read_text()).get(spec.id, {}) if verdicts.exists() else {}
     return {
         "id": spec.id,
-        "enonce": spec.enonce,
+        "enonce": verdict.get("enonce", spec.enonce),
+        "enonce_preinscrit": spec.enonce,
         "population": spec.population,
         "mode_fenetre": {"t0": spec.t0, "t1": spec.t1, "controle": spec.controle},
         "definition": spec.comportement,
@@ -1213,8 +1303,16 @@ def card(cfg: Config, root: Path, spec: Spec, *, draws: int) -> dict:
         "n_observations": base["n"],
         "n_joueurs": base["joueurs"],
         "n_parties": base["parties"],
-        "niveau_preuve": niveau,
-        "raison_niveau": raison,
+        # ADR-0016 : le code ne calcule qu'un PLAFOND. Aucun controle generique ne voit une
+        # confusion propre a l'hypothese (vecu : la premiere fiche, A au calcul, C a la relecture).
+        # Le niveau publie est fixe par la relecture de stats-reviewer.
+        "niveau_preuve": verdict.get("niveau", "en attente de relecture"),
+        "niveau_plafond": niveau,
+        "raison_niveau": (
+            f"{verdict['relecture']} : niveau fixe par la relecture. Plafond calcule : {raison}"
+            if verdict
+            else raison
+        ),
         "n_grappes": base.get("grappes"),
         "exploration": {
             k: expl[k] for k in ("effet", "ic95", "p", "n", "joueurs", "grappes", "parties")
@@ -1239,6 +1337,22 @@ def card(cfg: Config, root: Path, spec: Spec, *, draws: int) -> dict:
         }
         if intra
         else None,
+        "situation_mi_fenetre": {
+            "tick": situ["tick_milieu"],
+            "effet": situ["effet"],
+            "ic95": situ["ic95"],
+            "n": situ["n"],
+        }
+        if situ
+        else None,
+        "borne_basse_territoire_final": {
+            "effet": situ["borne_basse"]["effet"],
+            "ic95": situ["borne_basse"]["ic95"],
+            "n": situ["borne_basse"]["n"],
+        }
+        if situ
+        else None,
+        "methode_verifications": "intervalle analytique (ADR-0016) ; lectures : bootstrap",
         "limites": limites(spec, base),
         "exemples": ex["exemples"],
         "contre_exemples": ex["contre_exemples"],
@@ -1263,6 +1377,12 @@ def limites(spec: Spec, base: dict) -> list[str]:
             else "l'etat a t1 est controle, donc l'effet est celui d'un choix a position egale"
         ),
     ]
+    if spec.t0 <= 210:
+        out.append(
+            f"en ouverture, l'etat a t0 = {spec.t0} est presque le meme pour tous (52 tuiles,"
+            " 27 692 troupes) : « a etat de depart egal » n'y controle rien. Le controle reel est"
+            f" la situation au tick {tick_milieu(spec.t0, spec.t1)} (`situation_mi_fenetre`)"
+        )
     if base["joueurs"] and base["n"]:
         obs_par_joueur = base["n"] / base["joueurs"]
         if obs_par_joueur < 1.2:

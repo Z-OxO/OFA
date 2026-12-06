@@ -1,0 +1,8 @@
+{
+ "attaque-plus-faible-ouverture-ffa": {
+  "niveau": "C",
+  "date": "2026-12-06",
+  "relecture": "findings/relectures/attaque-plus-faible-ouverture-ffa.md",
+  "enonce": "En FFA, entre 0:21 et 3:00, les joueurs dont les attaques sur des humains partent avec plus de troupes que leur cible finissent mieux classes (environ -0,11 de rang normalise), et ceux qui attaquent des humains plus forts qu'eux finissent moins bien que ceux qui n'en attaquent aucun. Cet ecart reflete surtout la situation (grosse armee, voisins affaiblis) : a opportunite egale, choisir le voisin le plus faible ne s'accompagne d'aucun gain mesurable."
+ }
+}
