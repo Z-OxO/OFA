@@ -1,0 +1,28 @@
+{
+ "effet": 0.06793225346626579,
+ "n": 251869,
+ "n_comportement": 28080,
+ "joueurs": 63185,
+ "grappes": 63185,
+ "strates": 85,
+ "parties": 8211,
+ "tirages": 1000,
+ "ic95": [
+  0.06470849001583913,
+  0.07104583893401925
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0016215121508346988,
+ "mde": 0.004540234022337156,
+ "hypothese": "defense-tot-ouverture-ffa",
+ "sha_prereg": "46c3492c5ca2b7b3",
+ "echantillon": "confirmation",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "first_defense_tick is not null and first_defense_tick <= median(first_defense_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

@@ -1,0 +1,28 @@
+{
+ "effet": -0.08336866918699319,
+ "n": 102453,
+ "n_comportement": 51224,
+ "joueurs": 36332,
+ "grappes": 36332,
+ "strates": 96,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.08551460955418344,
+  -0.08130524341019943
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010977063062434834,
+ "mde": 0.0030735776574817536,
+ "hypothese": "engage-ses-troupes-milieu-ffa",
+ "sha_prereg": "0319f24e2b8e1504",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "atk_troops * 1.0 / nullif(troops0, 0) > median(atk_troops * 1.0 / nullif(troops0, 0)) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

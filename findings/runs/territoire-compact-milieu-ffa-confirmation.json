@@ -1,0 +1,28 @@
+{
+ "effet": -0.018741849812040075,
+ "n": 102400,
+ "n_comportement": 51199,
+ "joueurs": 36310,
+ "grappes": 36310,
+ "strates": 96,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.020667403453640206,
+  -0.016797718178844966
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0009853721011318286,
+ "mde": 0.0027590418831691197,
+ "hypothese": "territoire-compact-milieu-ffa",
+ "sha_prereg": "8b06b2ccba7da1e4",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "compact1 > median(compact1) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

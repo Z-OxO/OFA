@@ -1,0 +1,28 @@
+{
+ "effet": -0.019437033308257835,
+ "n": 23537,
+ "n_comportement": 2259,
+ "joueurs": 14217,
+ "grappes": 14217,
+ "strates": 71,
+ "parties": 2706,
+ "tirages": 1000,
+ "ic95": [
+  -0.023774343590215498,
+  -0.015107653587265967
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0021768958237847937,
+ "mde": 0.006095308306597422,
+ "hypothese": "se-retire-fin-ffa",
+ "sha_prereg": "745604965b46ba4e",
+ "echantillon": "confirmation",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "retraites >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

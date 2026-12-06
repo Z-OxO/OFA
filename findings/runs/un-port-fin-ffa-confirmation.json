@@ -1,0 +1,28 @@
+{
+ "effet": -0.04106461783613472,
+ "n": 23592,
+ "n_comportement": 13787,
+ "joueurs": 14239,
+ "grappes": 14239,
+ "strates": 79,
+ "parties": 2706,
+ "tirages": 1000,
+ "ic95": [
+  -0.04414799781387711,
+  -0.03798358357439804
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0015335758034349975,
+ "mde": 0.004294012249617993,
+ "hypothese": "un-port-fin-ffa",
+ "sha_prereg": "c2538957f8274f0c",
+ "echantillon": "confirmation",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "built_port >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

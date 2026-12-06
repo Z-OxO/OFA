@@ -1,0 +1,28 @@
+{
+ "effet": 0.016613238088052346,
+ "n": 251866,
+ "n_comportement": 124644,
+ "joueurs": 63184,
+ "grappes": 63184,
+ "strates": 84,
+ "parties": 8211,
+ "tirages": 1000,
+ "ic95": [
+  0.014421529439110644,
+  0.018779201927052545
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0011603717477992612,
+ "mde": 0.003249040893837931,
+ "hypothese": "relance-ses-attaques-ouverture-ffa",
+ "sha_prereg": "25e5b182f542b6c0",
+ "echantillon": "confirmation",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "relances > median(relances) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

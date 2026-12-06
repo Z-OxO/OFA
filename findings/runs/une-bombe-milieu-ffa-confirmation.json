@@ -1,0 +1,28 @@
+{
+ "effet": -0.02370847152279296,
+ "n": 102455,
+ "n_comportement": 39992,
+ "joueurs": 36333,
+ "grappes": 36333,
+ "strates": 97,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.025804815448026253,
+  -0.021622637622059397
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010532757595863877,
+ "mde": 0.0029491721268418854,
+ "hypothese": "une-bombe-milieu-ffa",
+ "sha_prereg": "81ed02cf387d584b",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "built_bomb >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

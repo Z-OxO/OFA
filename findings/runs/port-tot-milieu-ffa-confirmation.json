@@ -1,0 +1,28 @@
+{
+ "effet": -0.016094645979596752,
+ "n": 102455,
+ "n_comportement": 36946,
+ "joueurs": 36333,
+ "grappes": 36333,
+ "strates": 97,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.018259891269808915,
+  -0.014073974641620112
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010630946044828129,
+ "mde": 0.0029766648925518757,
+ "hypothese": "port-tot-milieu-ffa",
+ "sha_prereg": "423efc56396cf57f",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "first_port_tick is not null and first_port_tick <= median(first_port_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

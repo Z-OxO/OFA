@@ -1,0 +1,28 @@
+{
+ "effet": -0.038798977580898335,
+ "n": 251866,
+ "n_comportement": 78393,
+ "joueurs": 63184,
+ "grappes": 63184,
+ "strates": 84,
+ "parties": 8211,
+ "tirages": 1000,
+ "ic95": [
+  -0.040970743930139296,
+  -0.036699184188530846
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0011066064748939234,
+ "mde": 0.0030984981297029856,
+ "hypothese": "une-usine-ouverture-ffa",
+ "sha_prereg": "8637e0bc1301f874",
+ "echantillon": "confirmation",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "built_factory >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

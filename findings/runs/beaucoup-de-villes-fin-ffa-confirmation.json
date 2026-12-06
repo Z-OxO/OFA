@@ -1,0 +1,28 @@
+{
+ "effet": -0.03237744064790504,
+ "n": 23603,
+ "n_comportement": 11408,
+ "joueurs": 14242,
+ "grappes": 14242,
+ "strates": 80,
+ "parties": 2706,
+ "tirages": 1000,
+ "ic95": [
+  -0.03524867010521931,
+  -0.02947394502587224
+ ],
+ "p": 0.001,
+ "ecart_type": 0.001480958196445487,
+ "mde": 0.004146682950047363,
+ "hypothese": "beaucoup-de-villes-fin-ffa",
+ "sha_prereg": "795cad9b5fb97ca0",
+ "echantillon": "confirmation",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "built_city > median(built_city) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

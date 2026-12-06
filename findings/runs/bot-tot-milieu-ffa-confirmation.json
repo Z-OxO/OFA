@@ -1,0 +1,28 @@
+{
+ "effet": 0.02162174687221909,
+ "n": 102453,
+ "n_comportement": 7389,
+ "joueurs": 36332,
+ "grappes": 36332,
+ "strates": 96,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  0.017349981898708504,
+  0.025773984337022455
+ ],
+ "p": 0.001,
+ "ecart_type": 0.002132686103837797,
+ "mde": 0.005971521090745831,
+ "hypothese": "bot-tot-milieu-ffa",
+ "sha_prereg": "f6fab4195b3000b9",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "first_atk_bot_tick is not null and first_atk_bot_tick <= median(first_atk_bot_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

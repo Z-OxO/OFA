@@ -1,0 +1,28 @@
+{
+ "effet": -0.021311666790365776,
+ "n": 23599,
+ "n_comportement": 8362,
+ "joueurs": 14243,
+ "grappes": 14243,
+ "strates": 79,
+ "parties": 2706,
+ "tirages": 1000,
+ "ic95": [
+  -0.02398562178600366,
+  -0.018650559483503866
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0013850648311283826,
+ "mde": 0.003878181527159471,
+ "hypothese": "trahit-fin-ffa",
+ "sha_prereg": "c4d818f01cdb642a",
+ "echantillon": "confirmation",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "betrayals >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

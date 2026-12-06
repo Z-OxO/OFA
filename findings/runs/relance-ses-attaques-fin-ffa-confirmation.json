@@ -1,0 +1,28 @@
+{
+ "effet": -0.04055087874884819,
+ "n": 23606,
+ "n_comportement": 11441,
+ "joueurs": 14245,
+ "grappes": 14245,
+ "strates": 81,
+ "parties": 2706,
+ "tirages": 1000,
+ "ic95": [
+  -0.04332079417260286,
+  -0.03767043509904992
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0013960992460750996,
+ "mde": 0.003909077889010279,
+ "hypothese": "relance-ses-attaques-fin-ffa",
+ "sha_prereg": "f0123d933278f195",
+ "echantillon": "confirmation",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "relances > median(relances) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}
