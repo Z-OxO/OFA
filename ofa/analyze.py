@@ -874,14 +874,20 @@ def screen(
     for name, (sql, controle) in CANDIDATES.items():
         strates = (*STRATES_DEFAUT, f"tier_state{'0' if controle == 't0' else '1'}")
         for resultat in OUTCOMES:
+            # ADR-0015 : intervalle ANALYTIQUE au criblage (il classe, il ne publie pas). Le
+            # bootstrap y coutait ~50 s par mesure, ~8 h pour trois phases ; la linearisation
+            # rend le meme ecart-type a 5 % pres en 0,2 s. `draws` ne sert plus ici.
             r = measure(
                 con,
                 comportement=sql,
                 resultat=resultat,
                 grappe=grappe,
                 strates=strates,
-                draws=draws,
+                draws=0,
             )
+            if r["effet"] is not None and r["grappes"] >= 2:
+                r |= variance_analytique(con, r["effet"])
+            r["methode"] = "analytique"
             signe = (
                 "nul"
                 if r["ic95"][0] is None or r["ic95"][0] <= 0 <= r["ic95"][1]

@@ -1,0 +1,340 @@
+[
+ {
+  "hypothese": "alliance-milieu-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.05535924596391106,
+  "sd_bootstrap": 0.0010747740031691805,
+  "sd_analytique": 0.0010600533873436839,
+  "ratio": 0.9863035244785507,
+  "ic_bootstrap": [
+   -0.05734564864707971,
+   -0.05330710988506699
+  ],
+  "ic_analytique": [
+   -0.057436950603104685,
+   -0.05328154132471744
+  ],
+  "sd_grappe_partie": 0.0010061981445465523,
+  "ic_grappe_partie": [
+   -0.057331394327222306,
+   -0.05338709760059982
+  ],
+  "secondes": {
+   "sujets": 7.6,
+   "bootstrap": 81.8,
+   "analytique": 0.12
+  }
+ },
+ {
+  "hypothese": "alliance-ouverture-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.04411551179303825,
+  "sd_bootstrap": 0.0007462583247191688,
+  "sd_analytique": 0.0007786260965507585,
+  "ratio": 1.0433734147538927,
+  "ic_bootstrap": [
+   -0.045553958382998194,
+   -0.04266718504173684
+  ],
+  "ic_analytique": [
+   -0.04564161894227774,
+   -0.04258940464379876
+  ],
+  "sd_grappe_partie": 0.000624146049489586,
+  "ic_grappe_partie": [
+   -0.04533883805003784,
+   -0.04289218553603866
+  ],
+  "secondes": {
+   "sujets": 10.8,
+   "bootstrap": 238.0,
+   "analytique": 0.26
+  }
+ },
+ {
+  "hypothese": "alliance-ouverture-team",
+  "grappe_prereg": "game_id",
+  "effet": -0.149777108395139,
+  "sd_bootstrap": 0.002141137708523959,
+  "sd_analytique": 0.002079150708028421,
+  "ratio": 0.9710495031455636,
+  "ic_bootstrap": [
+   -0.15407027384541822,
+   -0.1453554940476207
+  ],
+  "ic_analytique": [
+   -0.1538522437828747,
+   -0.14570197300740328
+  ],
+  "sd_grappe_partie": 0.002079150708028423,
+  "ic_grappe_partie": [
+   -0.1538522437828747,
+   -0.14570197300740328
+  ],
+  "secondes": {
+   "sujets": 7.4,
+   "bootstrap": 17.9,
+   "analytique": 0.09
+  }
+ },
+ {
+  "hypothese": "attaque-humain-tot-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -313.962823251219,
+  "sd_bootstrap": 10.22607281804591,
+  "sd_analytique": 9.857903895716893,
+  "ratio": 0.9639970368997068,
+  "ic_bootstrap": [
+   -334.2582937040321,
+   -295.04625422564203
+  ],
+  "ic_analytique": [
+   -333.2843148868241,
+   -294.64133161561386
+  ],
+  "sd_grappe_partie": 12.571328911725782,
+  "ic_grappe_partie": [
+   -338.6026279182015,
+   -289.3230185842365
+  ],
+  "secondes": {
+   "sujets": 11.7,
+   "bootstrap": 262.4,
+   "analytique": 0.19
+  }
+ },
+ {
+  "hypothese": "defenses-ouverture-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -793.5582297091617,
+  "sd_bootstrap": 11.972464125264658,
+  "sd_analytique": 11.892784794108945,
+  "ratio": 0.9933447843048808,
+  "ic_bootstrap": [
+   -817.1129455029464,
+   -769.4204246658403
+  ],
+  "ic_analytique": [
+   -816.8680879056152,
+   -770.2483715127081
+  ],
+  "sd_grappe_partie": 11.031803920014207,
+  "ic_grappe_partie": [
+   -815.1805653923896,
+   -771.9358940259337
+  ],
+  "secondes": {
+   "sujets": 10.9,
+   "bootstrap": 259.6,
+   "analytique": 0.16
+  }
+ },
+ {
+  "hypothese": "navire-ouverture-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.09486870476173423,
+  "sd_bootstrap": 0.0014821776218958943,
+  "sd_analytique": 0.0015537226720421682,
+  "ratio": 1.0482702269210884,
+  "ic_bootstrap": [
+   -0.09775025461435756,
+   -0.0920568450185064
+  ],
+  "ic_analytique": [
+   -0.09791400119893688,
+   -0.09182340832453158
+  ],
+  "sd_grappe_partie": 0.0014045354152827719,
+  "ic_grappe_partie": [
+   -0.09762159417568846,
+   -0.09211581534778
+  ],
+  "secondes": {
+   "sujets": 12.1,
+   "bootstrap": 218.0,
+   "analytique": 0.14
+  }
+ },
+ {
+  "hypothese": "or-garde-milieu-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.034576397718746724,
+  "sd_bootstrap": 0.0006576223356774381,
+  "sd_analytique": 0.0006489566537867764,
+  "ratio": 0.9868227074712496,
+  "ic_bootstrap": [
+   -0.035830165553154686,
+   -0.03328209747223936
+  ],
+  "ic_analytique": [
+   -0.0358483527601688,
+   -0.033304442677324644
+  ],
+  "sd_grappe_partie": 0.0006372957295623015,
+  "ic_grappe_partie": [
+   -0.03582549734868883,
+   -0.033327298088804615
+  ],
+  "secondes": {
+   "sujets": 6.2,
+   "bootstrap": 99.1,
+   "analytique": 0.12
+  }
+ },
+ {
+  "hypothese": "port-ouverture-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.06082610635855154,
+  "sd_bootstrap": 0.0007074346336030689,
+  "sd_analytique": 0.0007172439592541709,
+  "ratio": 1.0138660523321308,
+  "ic_bootstrap": [
+   -0.06219664450350113,
+   -0.059423483172551514
+  ],
+  "ic_analytique": [
+   -0.062231904518689714,
+   -0.05942030819841337
+  ],
+  "sd_grappe_partie": 0.0006156354896466192,
+  "ic_grappe_partie": [
+   -0.06203275191825891,
+   -0.05961946079884417
+  ],
+  "secondes": {
+   "sujets": 10.4,
+   "bootstrap": 230.0,
+   "analytique": 0.2
+  }
+ },
+ {
+  "hypothese": "rodage-attaques-ouverture",
+  "grappe_prereg": "public_id",
+  "effet": -0.013303095132828886,
+  "sd_bootstrap": 0.0007777214908371625,
+  "sd_analytique": 0.000747642822280601,
+  "ratio": 0.961324627246466,
+  "ic_bootstrap": [
+   -0.014773426598174743,
+   -0.011760362490300979
+  ],
+  "ic_analytique": [
+   -0.014768475064498864,
+   -0.011837715201158908
+  ],
+  "sd_grappe_partie": 0.0005902645198453284,
+  "ic_grappe_partie": [
+   -0.01446001359172573,
+   -0.012146176673932042
+  ],
+  "secondes": {
+   "sujets": 12.9,
+   "bootstrap": 240.8,
+   "analytique": 0.17
+  }
+ },
+ {
+  "hypothese": "trahison-milieu-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.017906326326003207,
+  "sd_bootstrap": 0.0006759609159467785,
+  "sd_analytique": 0.0006485754437027572,
+  "ratio": 0.9594866040358798,
+  "ic_bootstrap": [
+   -0.019244819107532805,
+   -0.01656809149053797
+  ],
+  "ic_analytique": [
+   -0.019177534195660612,
+   -0.016635118456345802
+  ],
+  "sd_grappe_partie": 0.0006270574825080122,
+  "ic_grappe_partie": [
+   -0.01913535899171891,
+   -0.016677293660287505
+  ],
+  "secondes": {
+   "sujets": 7.5,
+   "bootstrap": 108.6,
+   "analytique": 0.11
+  }
+ },
+ {
+  "hypothese": "trahison-ouverture-ffa",
+  "grappe_prereg": "public_id",
+  "effet": 0.06588272560983173,
+  "sd_bootstrap": 0.0017505279824834175,
+  "sd_analytique": 0.001792303018295624,
+  "ratio": 1.023864249089547,
+  "ic_bootstrap": [
+   0.06235309177779586,
+   0.06931462198106868
+  ],
+  "ic_analytique": [
+   0.06236981169397231,
+   0.06939563952569115
+  ],
+  "sd_grappe_partie": 0.0017416156915182118,
+  "ic_grappe_partie": [
+   0.06246915885445604,
+   0.06929629236520743
+  ],
+  "secondes": {
+   "sujets": 11.4,
+   "bootstrap": 231.1,
+   "analytique": 0.13
+  }
+ },
+ {
+  "hypothese": "transports-milieu-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.07480827171970038,
+  "sd_bootstrap": 0.0006482088728499598,
+  "sd_analytique": 0.0006418591796510804,
+  "ratio": 0.9902042482526321,
+  "ic_bootstrap": [
+   -0.07602855718752433,
+   -0.07355874798221436
+  ],
+  "ic_analytique": [
+   -0.07606631571181649,
+   -0.07355022772758427
+  ],
+  "sd_grappe_partie": 0.0006283844829111657,
+  "ic_grappe_partie": [
+   -0.07603990530620626,
+   -0.0735766381331945
+  ],
+  "secondes": {
+   "sujets": 7.6,
+   "bootstrap": 114.2,
+   "analytique": 0.09
+  }
+ },
+ {
+  "hypothese": "ville-tot-ffa",
+  "grappe_prereg": "public_id",
+  "effet": -0.07158054078673423,
+  "sd_bootstrap": 0.0007261191556209065,
+  "sd_analytique": 0.0007394383332392509,
+  "ratio": 1.0183429641199249,
+  "ic_bootstrap": [
+   -0.07301876153396493,
+   -0.07019911368463796
+  ],
+  "ic_analytique": [
+   -0.07302983991988317,
+   -0.0701312416535853
+  ],
+  "sd_grappe_partie": 0.0006046192288909783,
+  "ic_grappe_partie": [
+   -0.07276559447536055,
+   -0.07039548709810792
+  ],
+  "secondes": {
+   "sujets": 12.1,
+   "bootstrap": 261.5,
+   "analytique": 0.15
+  }
+ }
+]
