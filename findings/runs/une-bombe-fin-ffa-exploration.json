@@ -1,0 +1,28 @@
+{
+ "effet": -0.017361841047258877,
+ "n": 69799,
+ "n_comportement": 42149,
+ "joueurs": 31679,
+ "grappes": 31679,
+ "strates": 143,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.019353043024623966,
+  -0.015479281710962774
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010114622301903979,
+ "mde": 0.0028320942445331137,
+ "hypothese": "une-bombe-fin-ffa",
+ "sha_prereg": "61f60fd19d2730b9",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "built_bomb >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

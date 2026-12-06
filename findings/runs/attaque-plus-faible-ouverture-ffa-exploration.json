@@ -1,0 +1,28 @@
+{
+ "effet": -0.116779887338447,
+ "n": 448659,
+ "n_comportement": 154782,
+ "joueurs": 104979,
+ "grappes": 104979,
+ "strates": 165,
+ "parties": 25070,
+ "tirages": 1000,
+ "ic95": [
+  -0.11836869973342311,
+  -0.11509311634604628
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007958811151256126,
+ "mde": 0.002228467122351715,
+ "hypothese": "attaque-plus-faible-ouverture-ffa",
+ "sha_prereg": "654964aba0ccefbb",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "rapport_force_med >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

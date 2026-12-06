@@ -1,0 +1,28 @@
+{
+ "effet": -0.050745165517332456,
+ "n": 69815,
+ "n_comportement": 33983,
+ "joueurs": 31679,
+ "grappes": 31679,
+ "strates": 150,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.05238245533722885,
+  -0.048988081003117245
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008547903726158477,
+ "mde": 0.0023934130433243732,
+ "hypothese": "attaque-de-vrais-humains-fin-ffa",
+ "sha_prereg": "c7deb3857c8b361b",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "atk_vrai_humain > median(atk_vrai_humain) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

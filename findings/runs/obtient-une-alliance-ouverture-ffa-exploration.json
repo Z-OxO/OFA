@@ -1,0 +1,28 @@
+{
+ "effet": -0.0644362673959437,
+ "n": 799010,
+ "n_comportement": 437754,
+ "joueurs": 139605,
+ "grappes": 139605,
+ "strates": 187,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.06581482647842105,
+  -0.06306719996736217
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007184252316071738,
+ "mde": 0.0020115906485000867,
+ "hypothese": "obtient-une-alliance-ouverture-ffa",
+ "sha_prereg": "dfe4fcd0c6da3c83",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "ally_ok >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

@@ -1,0 +1,28 @@
+{
+ "effet": -0.03582904376208363,
+ "n": 798989,
+ "n_comportement": 189643,
+ "joueurs": 139605,
+ "grappes": 139605,
+ "strates": 179,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.03740663222411666,
+  -0.03433769316517039
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007965183960416687,
+ "mde": 0.002230251508916672,
+ "hypothese": "port-tot-ouverture-ffa",
+ "sha_prereg": "438c0f0cbb3fba0a",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "first_port_tick is not null and first_port_tick <= median(first_port_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

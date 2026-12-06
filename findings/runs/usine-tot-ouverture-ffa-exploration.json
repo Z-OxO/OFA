@@ -1,0 +1,28 @@
+{
+ "effet": -0.024467165630745035,
+ "n": 798944,
+ "n_comportement": 126259,
+ "joueurs": 139605,
+ "grappes": 139605,
+ "strates": 172,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.026162356742355893,
+  -0.02270598253631759
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008637329515901167,
+ "mde": 0.0024184522644523265,
+ "hypothese": "usine-tot-ouverture-ffa",
+ "sha_prereg": "555f5ab0ecdbd60b",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "first_factory_tick is not null and first_factory_tick <= median(first_factory_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

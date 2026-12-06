@@ -1,0 +1,28 @@
+{
+ "effet": 0.017962823994818636,
+ "n": 798981,
+ "n_comportement": 372651,
+ "joueurs": 139604,
+ "grappes": 139604,
+ "strates": 177,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  0.016751601871198903,
+  0.01912861290633174
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0005902220376161863,
+ "mde": 0.0016526217053253215,
+ "hypothese": "attaque-de-vrais-humains-ouverture-ffa",
+ "sha_prereg": "c2bcd66131406eb9",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "atk_vrai_humain > median(atk_vrai_humain) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

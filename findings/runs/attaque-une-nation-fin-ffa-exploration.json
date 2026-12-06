@@ -1,0 +1,28 @@
+{
+ "effet": -0.017331190825183574,
+ "n": 69719,
+ "n_comportement": 10988,
+ "joueurs": 31653,
+ "grappes": 31653,
+ "strates": 136,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.019554990767887616,
+  -0.015183361545150141
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010991421381481977,
+ "mde": 0.0030775979868149536,
+ "hypothese": "attaque-une-nation-fin-ffa",
+ "sha_prereg": "72ca246425455d01",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "atk_nation >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

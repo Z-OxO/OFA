@@ -1,0 +1,28 @@
+{
+ "effet": -0.04276553521969431,
+ "n": 798978,
+ "n_comportement": 119065,
+ "joueurs": 139604,
+ "grappes": 139604,
+ "strates": 177,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.044463151746971116,
+  -0.04107655893230446
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008606245564174171,
+ "mde": 0.002409748757968768,
+ "hypothese": "commerce-ouverture-ffa",
+ "sha_prereg": "10aa5e2cb66f77e3",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "trade_gain > median(trade_gain) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

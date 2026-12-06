@@ -1,0 +1,28 @@
+{
+ "effet": -0.05473755635324136,
+ "n": 320967,
+ "n_comportement": 156183,
+ "joueurs": 75711,
+ "grappes": 75711,
+ "strates": 190,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  -0.05607624975844755,
+  -0.05338547697125615
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0006672471356758135,
+ "mde": 0.0018682919798922778,
+ "hypothese": "un-sam-milieu-ffa",
+ "sha_prereg": "42128ceca30a6079",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "built_sam >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

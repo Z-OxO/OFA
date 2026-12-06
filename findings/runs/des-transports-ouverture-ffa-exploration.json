@@ -1,0 +1,28 @@
+{
+ "effet": -0.06197602869602703,
+ "n": 798999,
+ "n_comportement": 349334,
+ "joueurs": 139605,
+ "grappes": 139605,
+ "strates": 182,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.06344921708675401,
+  -0.06055993148373962
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007183620849288851,
+ "mde": 0.0020114138378008782,
+ "hypothese": "des-transports-ouverture-ffa",
+ "sha_prereg": "e24534c8d07b906d",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "built_transport > median(built_transport) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

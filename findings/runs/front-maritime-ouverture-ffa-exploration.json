@@ -1,0 +1,28 @@
+{
+ "effet": -0.05118006690178263,
+ "n": 798959,
+ "n_comportement": 399461,
+ "joueurs": 139598,
+ "grappes": 139598,
+ "strates": 200,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.05245597597153277,
+  -0.04988022089322564
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0006627506238693604,
+ "mde": 0.001855701746834209,
+ "hypothese": "front-maritime-ouverture-ffa",
+ "sha_prereg": "232fabe4c17eac67",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "border_sea1 * 1.0 / nullif(border1, 0) > median(border_sea1 * 1.0 / nullif(border1, 0)) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

@@ -1,0 +1,28 @@
+{
+ "effet": -0.04626845557358534,
+ "n": 320950,
+ "n_comportement": 219999,
+ "joueurs": 75711,
+ "grappes": 75711,
+ "strates": 186,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  -0.04766092374746782,
+  -0.044848161878886524
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007281215900549173,
+ "mde": 0.0020387404521537682,
+ "hypothese": "un-navire-milieu-ffa",
+ "sha_prereg": "978939209eb6ea81",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "built_warship >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

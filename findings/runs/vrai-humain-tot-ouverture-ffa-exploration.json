@@ -1,0 +1,28 @@
+{
+ "effet": 0.037835839695877393,
+ "n": 798933,
+ "n_comportement": 224403,
+ "joueurs": 139599,
+ "grappes": 139599,
+ "strates": 172,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  0.036517927956387045,
+  0.039088294282060024
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0006628288175981134,
+ "mde": 0.0018559206892747174,
+ "hypothese": "vrai-humain-tot-ouverture-ffa",
+ "sha_prereg": "083af2b1b99b0227",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "first_atk_vrai_humain_tick is not null and first_atk_vrai_humain_tick <= median(first_atk_vrai_humain_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

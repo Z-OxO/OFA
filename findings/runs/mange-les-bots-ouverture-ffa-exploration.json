@@ -1,0 +1,28 @@
+{
+ "effet": -0.038431941814151035,
+ "n": 798974,
+ "n_comportement": 390954,
+ "joueurs": 139604,
+ "grappes": 139604,
+ "strates": 178,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.03972122054143717,
+  -0.03700917420186424
+ ],
+ "p": 0.001,
+ "ecart_type": 0.000727795339757764,
+ "mde": 0.002037826951321739,
+ "hypothese": "mange-les-bots-ouverture-ffa",
+ "sha_prereg": "b14e8c7b436489b7",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "atk_bot > median(atk_bot) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

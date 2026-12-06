@@ -1,0 +1,28 @@
+{
+ "effet": -0.024806643906038633,
+ "n": 797906,
+ "n_comportement": 398948,
+ "joueurs": 139402,
+ "grappes": 139402,
+ "strates": 204,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.02594917827755479,
+  -0.023740921162063763
+ ],
+ "p": 0.001,
+ "ecart_type": 0.000558015280963925,
+ "mde": 0.0015624427866989898,
+ "hypothese": "territoire-compact-ouverture-ffa",
+ "sha_prereg": "e8cc6296def538ff",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "compact1 > median(compact1) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

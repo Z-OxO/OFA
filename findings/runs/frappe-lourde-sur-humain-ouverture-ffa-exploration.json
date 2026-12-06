@@ -1,0 +1,28 @@
+{
+ "effet": -0.044874852487606066,
+ "n": 434551,
+ "n_comportement": 108644,
+ "joueurs": 103383,
+ "grappes": 103383,
+ "strates": 165,
+ "parties": 25006,
+ "tirages": 1000,
+ "ic95": [
+  -0.04710247307111471,
+  -0.04262187549721663
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0011301441098247574,
+ "mde": 0.0031644035075093207,
+ "hypothese": "frappe-lourde-sur-humain-ouverture-ffa",
+ "sha_prereg": "58c43a6d560d0c25",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "pct_med_humain >= quantile_cont(pct_med_humain, 0.75) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

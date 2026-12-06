@@ -1,0 +1,28 @@
+{
+ "effet": -0.04024046372344994,
+ "n": 69823,
+ "n_comportement": 39002,
+ "joueurs": 31686,
+ "grappes": 31686,
+ "strates": 148,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.041959157570569415,
+  -0.038440007805380094
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008608647946608836,
+ "mde": 0.002410421425050474,
+ "hypothese": "un-navire-fin-ffa",
+ "sha_prereg": "95b4f2232e4dfa46",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "built_warship >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

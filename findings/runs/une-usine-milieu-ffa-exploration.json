@@ -1,0 +1,28 @@
+{
+ "effet": -0.023450684692460772,
+ "n": 320954,
+ "n_comportement": 229307,
+ "joueurs": 75713,
+ "grappes": 75713,
+ "strates": 187,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  -0.02493312104537379,
+  -0.021956040754960864
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007619096554079451,
+ "mde": 0.002133347035142246,
+ "hypothese": "une-usine-milieu-ffa",
+ "sha_prereg": "f0800eb5ff192b87",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "built_factory >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

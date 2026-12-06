@@ -1,0 +1,28 @@
+{
+ "effet": -0.04993742734883928,
+ "n": 69841,
+ "n_comportement": 33546,
+ "joueurs": 31690,
+ "grappes": 31690,
+ "strates": 153,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.05171069418992031,
+  -0.04813691406812059
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0009123317427626764,
+ "mde": 0.0025545288797354936,
+ "hypothese": "beaucoup-attaques-humains-fin-ffa",
+ "sha_prereg": "ee8b7c9bbce212e7",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "atk_human > median(atk_human) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

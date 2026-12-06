@@ -1,0 +1,28 @@
+{
+ "effet": -0.11215969019030896,
+ "n": 798984,
+ "n_comportement": 399486,
+ "joueurs": 139605,
+ "grappes": 139605,
+ "strates": 181,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.11365587553182688,
+  -0.11074593498362144
+ ],
+ "p": 0.001,
+ "ecart_type": 0.000733438462169566,
+ "mde": 0.0020536276940747843,
+ "hypothese": "engage-ses-troupes-ouverture-ffa",
+ "sha_prereg": "8d16a56ad40ad9a5",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "atk_troops * 1.0 / nullif(troops0, 0) > median(atk_troops * 1.0 / nullif(troops0, 0)) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

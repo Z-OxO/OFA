@@ -1,0 +1,28 @@
+{
+ "effet": -0.11584384306862472,
+ "n": 798975,
+ "n_comportement": 186313,
+ "joueurs": 139605,
+ "grappes": 139605,
+ "strates": 179,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.11748523382023286,
+  -0.11425480569173357
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008080489309105752,
+ "mde": 0.0022625370065496105,
+ "hypothese": "beaucoup-de-villes-ouverture-ffa",
+ "sha_prereg": "117e653338a15242",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "built_city > median(built_city) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

@@ -1,0 +1,28 @@
+{
+ "effet": -0.01712913419724746,
+ "n": 69813,
+ "n_comportement": 36207,
+ "joueurs": 31684,
+ "grappes": 31684,
+ "strates": 147,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.0188087471045446,
+  -0.015593348956697005
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008264670367280517,
+ "mde": 0.0023141077028385445,
+ "hypothese": "piraterie-fin-ffa",
+ "sha_prereg": "87c50a6d6523a836",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "piracy_gain > 0",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

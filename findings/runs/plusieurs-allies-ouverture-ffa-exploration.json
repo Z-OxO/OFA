@@ -1,0 +1,28 @@
+{
+ "effet": -0.07008842802414957,
+ "n": 798986,
+ "n_comportement": 426542,
+ "joueurs": 139601,
+ "grappes": 139601,
+ "strates": 205,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  -0.07136763804733391,
+  -0.06875449533031
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0006719118710067475,
+ "mde": 0.001881353238818893,
+ "hypothese": "plusieurs-allies-ouverture-ffa",
+ "sha_prereg": "1fdb72f8f4ebba77",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "allies1 >= 2",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

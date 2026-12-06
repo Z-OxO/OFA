@@ -1,0 +1,28 @@
+{
+ "effet": -0.06616610307497561,
+ "n": 320814,
+ "n_comportement": 270641,
+ "joueurs": 75702,
+ "grappes": 75702,
+ "strates": 171,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  -0.06800664745469501,
+  -0.0643293523670422
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0009353560194655969,
+ "mde": 0.002618996854503671,
+ "hypothese": "debarque-milieu-ffa",
+ "sha_prereg": "b78a379d3926d351",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "debarquements >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

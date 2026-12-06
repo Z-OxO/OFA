@@ -1,0 +1,28 @@
+{
+ "effet": -0.07843824573233157,
+ "n": 69834,
+ "n_comportement": 34913,
+ "joueurs": 31689,
+ "grappes": 31689,
+ "strates": 151,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.08049887664431327,
+  -0.0764861527406877
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010311595345152494,
+ "mde": 0.002887246696642698,
+ "hypothese": "commerce-fin-ffa",
+ "sha_prereg": "5d45d530fd207efb",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "trade_gain > median(trade_gain) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

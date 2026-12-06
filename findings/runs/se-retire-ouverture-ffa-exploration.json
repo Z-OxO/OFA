@@ -1,0 +1,28 @@
+{
+ "effet": 0.036987683543619206,
+ "n": 798854,
+ "n_comportement": 60257,
+ "joueurs": 139589,
+ "grappes": 139589,
+ "strates": 163,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  0.03475850866486494,
+  0.03920411777266104
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0011503761536795021,
+ "mde": 0.0032210532303026057,
+ "hypothese": "se-retire-ouverture-ffa",
+ "sha_prereg": "3359bab7bf2025c4",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "retraites >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

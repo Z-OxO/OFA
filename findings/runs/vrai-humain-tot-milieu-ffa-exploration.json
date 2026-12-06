@@ -1,0 +1,28 @@
+{
+ "effet": -0.028259612276699136,
+ "n": 320959,
+ "n_comportement": 151671,
+ "joueurs": 75712,
+ "grappes": 75712,
+ "strates": 186,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  -0.02938663963511581,
+  -0.027118335864848492
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0005861903983761831,
+ "mde": 0.0016413331154533125,
+ "hypothese": "vrai-humain-tot-milieu-ffa",
+ "sha_prereg": "6b36393b1c5f2627",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "first_atk_vrai_humain_tick is not null and first_atk_vrai_humain_tick <= median(first_atk_vrai_humain_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

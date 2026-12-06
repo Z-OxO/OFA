@@ -1,0 +1,28 @@
+{
+ "effet": -0.02632536719420265,
+ "n": 69831,
+ "n_comportement": 36677,
+ "joueurs": 31688,
+ "grappes": 31688,
+ "strates": 150,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.028117394653432472,
+  -0.024652666789175555
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0009121817631861568,
+ "mde": 0.0025541089369212388,
+ "hypothese": "un-silo-fin-ffa",
+ "sha_prereg": "2cbd701ec54ff2e0",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "built_silo >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

@@ -1,0 +1,28 @@
+{
+ "effet": 0.016318844433600023,
+ "n": 320944,
+ "n_comportement": 46880,
+ "joueurs": 75714,
+ "grappes": 75714,
+ "strates": 185,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  0.014658739427884017,
+  0.01811327030807258
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008799898148405157,
+ "mde": 0.0024639714815534435,
+ "hypothese": "mange-les-bots-milieu-ffa",
+ "sha_prereg": "8cb45b1060cac348",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "atk_bot > median(atk_bot) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

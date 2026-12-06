@@ -1,0 +1,28 @@
+{
+ "effet": 0.02463493670989232,
+ "n": 798979,
+ "n_comportement": 393854,
+ "joueurs": 139603,
+ "grappes": 139603,
+ "strates": 179,
+ "parties": 26061,
+ "tirages": 1000,
+ "ic95": [
+  0.023307162186127064,
+  0.02598487451655326
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0006895463257680481,
+ "mde": 0.0019307297121505347,
+ "hypothese": "bot-tot-ouverture-ffa",
+ "sha_prereg": "56e268999d359502",
+ "echantillon": "exploration",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "first_atk_bot_tick is not null and first_atk_bot_tick <= median(first_atk_bot_tick) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

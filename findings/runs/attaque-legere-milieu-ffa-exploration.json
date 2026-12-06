@@ -1,0 +1,28 @@
+{
+ "effet": 0.022174475701226375,
+ "n": 311939,
+ "n_comportement": 77992,
+ "joueurs": 73790,
+ "grappes": 73790,
+ "strates": 184,
+ "parties": 23537,
+ "tirages": 1000,
+ "ic95": [
+  0.020654338138460727,
+  0.02372273908897422
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0007890758753401523,
+ "mde": 0.0022094124509524265,
+ "hypothese": "attaque-legere-milieu-ffa",
+ "sha_prereg": "f4498a9642f1b0d7",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "pct_med <= quantile_cont(pct_med, 0.25) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

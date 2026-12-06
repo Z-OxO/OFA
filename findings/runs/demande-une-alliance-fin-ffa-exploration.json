@@ -1,0 +1,28 @@
+{
+ "effet": -0.04630308284149591,
+ "n": 69824,
+ "n_comportement": 43424,
+ "joueurs": 31688,
+ "grappes": 31688,
+ "strates": 149,
+ "parties": 8073,
+ "tirages": 1000,
+ "ic95": [
+  -0.04808986375419348,
+  -0.04438907328837423
+ ],
+ "p": 0.001,
+ "ecart_type": 0.000941625848040909,
+ "mde": 0.0026365523745145447,
+ "hypothese": "demande-une-alliance-fin-ffa",
+ "sha_prereg": "9a5ba556988462d4",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "ally_req >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

@@ -1,0 +1,28 @@
+{
+ "effet": -0.030801141223568803,
+ "n": 320957,
+ "n_comportement": 163327,
+ "joueurs": 75711,
+ "grappes": 75711,
+ "strates": 187,
+ "parties": 23538,
+ "tirages": 1000,
+ "ic95": [
+  -0.032057108761178336,
+  -0.029465036129962846
+ ],
+ "p": 0.001,
+ "ecart_type": 0.000634124280035433,
+ "mde": 0.0017755479840992122,
+ "hypothese": "piraterie-milieu-ffa",
+ "sha_prereg": "7624d8e34a7d2574",
+ "echantillon": "exploration",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "piracy_gain > 0",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

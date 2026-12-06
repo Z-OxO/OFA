@@ -1,0 +1,28 @@
+{
+ "effet": -0.027398747121497504,
+ "n": 51630,
+ "n_comportement": 29078,
+ "joueurs": 24397,
+ "grappes": 24397,
+ "strates": 144,
+ "parties": 8018,
+ "tirages": 1000,
+ "ic95": [
+  -0.029159119659835177,
+  -0.025741100363001475
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0008921448572643245,
+ "mde": 0.0024980056003401085,
+ "hypothese": "attaque-plus-faible-fin-ffa",
+ "sha_prereg": "e75303827418af8a",
+ "echantillon": "exploration",
+ "fenetre": [
+  6000,
+  12000
+ ],
+ "definition": "rapport_force_med >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}
