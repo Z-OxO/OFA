@@ -1,0 +1,28 @@
+{
+ "effet": 0.05569961551290217,
+ "n": 251767,
+ "n_comportement": 7868,
+ "joueurs": 63177,
+ "grappes": 63177,
+ "strates": 82,
+ "parties": 8211,
+ "tirages": 1000,
+ "ic95": [
+  0.04952415069639314,
+  0.061915331798211785
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0030915874013317407,
+ "mde": 0.008656444723728873,
+ "hypothese": "trahison-ouverture-ffa",
+ "sha_prereg": "201c8e2d550cf73b",
+ "echantillon": "confirmation",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "betrayals >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

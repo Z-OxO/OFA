@@ -1,0 +1,28 @@
+{
+ "effet": -0.1474289968591578,
+ "n": 105406,
+ "n_comportement": 20932,
+ "joueurs": 34927,
+ "grappes": 3205,
+ "strates": 80,
+ "parties": 3206,
+ "tirages": 1000,
+ "ic95": [
+  -0.1546033870512184,
+  -0.1398607767546501
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0036782298348653547,
+ "mde": 0.010299043537622992,
+ "hypothese": "alliance-ouverture-team",
+ "sha_prereg": "4204925eb02d2718",
+ "echantillon": "confirmation",
+ "fenetre": [
+  210,
+  1800
+ ],
+ "definition": "ally_req >= 1",
+ "resultat_mesure": "won",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

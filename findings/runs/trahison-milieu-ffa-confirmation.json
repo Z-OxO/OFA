@@ -1,0 +1,28 @@
+{
+ "effet": -0.014469211609882826,
+ "n": 102453,
+ "n_comportement": 29545,
+ "joueurs": 36332,
+ "grappes": 36332,
+ "strates": 96,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.01659079796215664,
+  -0.012391049780116462
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010822306570459795,
+ "mde": 0.0030302458397287423,
+ "hypothese": "trahison-milieu-ffa",
+ "sha_prereg": "5045e9b2445c87fa",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "betrayals >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

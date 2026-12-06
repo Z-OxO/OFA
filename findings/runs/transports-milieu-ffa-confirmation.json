@@ -1,0 +1,28 @@
+{
+ "effet": -0.07166395892913102,
+ "n": 102453,
+ "n_comportement": 47488,
+ "joueurs": 36332,
+ "grappes": 36332,
+ "strates": 96,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.07365543565811639,
+  -0.06949167128955423
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0010622446828977567,
+ "mde": 0.0029742851121137186,
+ "hypothese": "transports-milieu-ffa",
+ "sha_prereg": "12fdd2c328376590",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "built_transport > median(built_transport) over ()",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}

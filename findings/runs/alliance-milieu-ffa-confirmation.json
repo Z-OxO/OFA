@@ -1,0 +1,28 @@
+{
+ "effet": -0.047977475363543985,
+ "n": 102453,
+ "n_comportement": 85749,
+ "joueurs": 36332,
+ "grappes": 36332,
+ "strates": 96,
+ "parties": 7464,
+ "tirages": 1000,
+ "ic95": [
+  -0.0519990453140314,
+  -0.04428964041334583
+ ],
+ "p": 0.001,
+ "ecart_type": 0.0020023167086932274,
+ "mde": 0.0056064867843410365,
+ "hypothese": "alliance-milieu-ffa",
+ "sha_prereg": "48a9787259a47cce",
+ "echantillon": "confirmation",
+ "fenetre": [
+  1800,
+  6000
+ ],
+ "definition": "ally_req >= 1",
+ "resultat_mesure": "rank_pct",
+ "echantillon_suffisant": true,
+ "verdict": "confirme le sens attendu"
+}
