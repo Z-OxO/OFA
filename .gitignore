@@ -8,6 +8,7 @@ scratch/*
 !scratch/accord_intents.py
 !scratch/verifier_lectures.py
 !scratch/verifier_derive.py
+!scratch/comparer_ic.py
 .env
 .venv/
 __pycache__/

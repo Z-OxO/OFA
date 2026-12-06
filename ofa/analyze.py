@@ -719,7 +719,7 @@ def effect(con: duckdb.DuckDBPyConnection, *, draws: int = 1000, seed: int = 202
         from bm where n1 > 0 and n0 > 0 group by d order by est
     """).fetchall()
     ests = [r[0] for r in rows if r[0] is not None]
-    if len(ests) < draws // 2:
+    if not ests or len(ests) < draws // 2:  # draws=0 : l'effet seul, sans intervalle
         return out | {"ic95": [None, None], "p": None, "ecart_type": None, "mde": None}
     lo = ests[int(0.025 * (len(ests) - 1))]
     hi = ests[int(0.975 * (len(ests) - 1))]
@@ -730,6 +730,50 @@ def effect(con: duckdb.DuckDBPyConnection, *, draws: int = 1000, seed: int = 202
     p = max(2 * min(neg, pos), 1.0 / len(ests))
     # Effet minimal detectable, ~80 % de puissance a 5 % bilateral : 2,8 ecarts-types.
     return out | {"ic95": [lo, hi], "p": p, "ecart_type": sd, "mde": 2.8 * sd}
+
+
+def variance_analytique(con: duckdb.DuckDBPyConnection, effet: float) -> dict:
+    """L'intervalle SANS bootstrap : linearisation de l'estimateur et variance robuste par grappe.
+
+    PREPARATION (B, ADR-0014) : rien ne l'utilise encore pour publier. Il lit les tables `cs` et
+    `ok` laissees par `effect`, donc il s'appelle juste apres, sur le meme jeu de strates.
+
+    L'effet est theta = sum_s (S1_s - n1_s * m0_s) / N1, avec m0_s = S0_s / n0_s et N1 = sum n1_s.
+    Ses derivees par rapport aux totaux donnent la contribution de chaque grappe c :
+        z_c = (1/N1) * sum_s [ (S1_sc - n1_sc * m0_s) - n1_sc * theta
+                               - (n1_s / n0_s) * (S0_sc - n0_sc * m0_s) ]
+    et Var(theta) = K/(K-1) * sum_c (z_c - zbar)^2, ou K est le nombre de grappes. Une seule
+    passe sur `cs`, au lieu des grappes x tirages du bootstrap.
+    """
+    k, sz, szz = con.execute(f"""
+        with m as (
+            select c.stratum,
+                sum(sy) filter (where arm) as s1, sum(n) filter (where arm) as n1,
+                sum(sy) filter (where not arm) as s0, sum(n) filter (where not arm) as n0
+            from cs c join ok using (stratum) group by 1
+        ),
+        tot as (select sum(n1) as big_n1 from m),
+        z as (
+            select c.cluster,
+                sum(case when c.arm
+                    then c.sy - c.n * m.s0 / m.n0 - c.n * {effet}
+                    else -(m.n1 / m.n0) * (c.sy - c.n * m.s0 / m.n0) end) / any_value(tot.big_n1)
+                    as z
+            from cs c join m using (stratum), tot
+            group by c.cluster
+        )
+        select count(*), sum(z), sum(z * z) from z
+    """).fetchone()
+    if not k or k < 2:
+        return {"ic95": [None, None], "p": None, "ecart_type": None, "mde": None}
+    sd = math.sqrt(k / (k - 1) * (szz - sz * sz / k))
+    p = math.erfc(abs(effet) / (sd * math.sqrt(2))) if sd > 0 else None
+    return {
+        "ic95": [effet - 1.96 * sd, effet + 1.96 * sd],
+        "p": p,
+        "ecart_type": sd,
+        "mde": 2.8 * sd,
+    }
 
 
 def measure(

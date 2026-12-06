@@ -250,3 +250,31 @@ def test_vue_attacks_pourcentage_sur_une_vraie_sequence():
     assert r[327][3:5] == [352, True]  # finie par fusion dans la suivante, pas abandonnee
     assert r[518][2] is None  # par la mer : troupes parties au lancement du bateau
     assert r[518][5] == 9000 / 40000
+
+
+@pytest.mark.parametrize("habitude", [False, True])
+def test_variance_analytique_concorde_avec_le_bootstrap(habitude):
+    """B (ADR-0014) : l'ecart-type par linearisation doit retrouver celui du bootstrap.
+
+    Deux cas : des comportements tires partie par partie (grappes presque independantes), et une
+    HABITUDE de joueur avec son propre niveau, ou la grappe compte vraiment. Si les deux methodes
+    s'ecartaient de plus de 15 %, la linearisation ne serait pas un remplacant.
+    """
+    rng = random.Random(11 if habitude else 12)
+    rows = []
+    for j in range(600):
+        tier = 1 + j % 4
+        biais = rng.gauss(0, 0.4) if habitude else 0.0
+        b_joueur = 1 if rng.random() < 0.4 else 0
+        for g in range(5):
+            b = b_joueur if habitude else (1 if rng.random() < 0.4 else 0)
+            rows.append(
+                (f"g{g}", f"p{j}", tier, b, 0.3 * tier + 0.05 * b + biais + rng.gauss(0, 0.3))
+            )
+    con = duckdb.connect()
+    _table(con, rows)
+    boot = _mesure(con, draws=2000)  # laisse `cs` et `ok` en place
+    ana = analyze.variance_analytique(con, boot["effet"])
+    ratio = ana["ecart_type"] / boot["ecart_type"]
+    assert 0.85 < ratio < 1.15, (ratio, ana, boot)
+    assert (ana["ic95"][0] > 0) == (boot["ic95"][0] > 0)  # meme verdict sur le zero
