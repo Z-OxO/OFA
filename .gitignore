@@ -7,6 +7,7 @@ scratch/*
 !scratch/rebuild_journal.py
 !scratch/accord_intents.py
 !scratch/verifier_lectures.py
+!scratch/verifier_derive.py
 .env
 .venv/
 __pycache__/

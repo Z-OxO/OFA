@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -252,12 +253,19 @@ left join player_ticks c
 
 STRATES_DEFAUT = ("mode", "tier_rating", "tier_size", "git_commit")
 
-SUBJECTS_SQL = """
-create or replace table subjects as
+# La table de sujets se construit en DEUX temps (ADR-0014) :
+# 1. BASE_SQL : tout ce qui ne depend que de (partie, joueur, fenetre). C'est la partie chere
+#    (24 Go de re-sim relus), calculee une fois par fenetre par `ofa analyze derive` dans
+#    data/derived/subjects/, ou en direct si la couche est absente ou perimee ;
+# 2. FINAL_SQL : ce qui depend de la POPULATION analysee (quartiles, mediane de pression), sur
+#    les seules lignes retenues. Le decoupage ne change aucun chiffre : verifie colonne par
+#    colonne contre l'ancienne requete unique.
+BASE_SQL = """
+create or replace table subjects_base as
 with pop as (
     select game_id, mode, map, num_players, git_commit, start
     from games
-    where has_turns and stats_agreed and num_turns >= {t1} and ({population}) and {sample}
+    where has_turns and stats_agreed and num_turns >= {t1}
 ),
 s0 as (select * from player_ticks where tick = {t0}),
 s1 as (select * from player_ticks where tick = {t1}),
@@ -397,18 +405,10 @@ select
     greatest(coalesce(ap.last_tick, {t1}) - {t1}, 0) as survived_after,
     1.0 * coalesce(ap.peak_after, s1.tiles) / nullif(f.map_land, 0) as peak_share_after,
     1.0 * f.final_tiles / nullif(f.map_land, 0) as final_share,
-    case when r.rating_before is null then 0 else
-        ntile(4) over (partition by (r.rating_before is null)
-            order by r.rating_before, p.game_id, s1.small_id) end as tier_rating,
-    ntile(4) over (partition by p.mode order by s0.tiles, p.game_id, s1.small_id) as tier_state0,
-    ntile(4) over (partition by p.mode order by s1.tiles, p.game_id, s1.small_id) as tier_state1,
     case when p.num_players <= 8 then 'S' when p.num_players <= 24 then 'M' else 'L' end
         as tier_size,
-    case
-        when coalesce(i.atk_in, 0) = 0 then 0
-        when i.atk_in <= median(i.atk_in) over () then 1
-        else 2
-    end as tier_pression
+    -- brut (nul sans attaque subie) : la mediane de pression l'exige, voir FINAL_SQL
+    i.atk_in as atk_in_raw
 from pop p
 join s1 on s1.game_id = p.game_id
 join s0 on s0.game_id = p.game_id and s0.small_id = s1.small_id
@@ -421,6 +421,29 @@ left join b0 on b0.game_id = p.game_id and b0.small_id = s1.small_id
 left join inc i on i.game_id = p.game_id and i.small_id = s1.small_id
 left join apres ap on ap.game_id = p.game_id and ap.small_id = s1.small_id
 """
+
+# Les fenetres de rang et la mediane portent sur la population RETENUE : elles ne peuvent pas
+# etre precalculees. Memes expressions qu'avant le decoupage, memes departages des ex aequo.
+FINAL_SQL = """
+create or replace table subjects as
+select b.*,
+    case when rating_before is null then 0 else
+        ntile(4) over (partition by (rating_before is null)
+            order by rating_before, game_id, small_id) end as tier_rating,
+    ntile(4) over (partition by mode order by tiles0, game_id, small_id) as tier_state0,
+    ntile(4) over (partition by mode order by tiles1, game_id, small_id) as tier_state1,
+    case
+        when coalesce(atk_in_raw, 0) = 0 then 0
+        when atk_in_raw <= median(atk_in_raw) over () then 1
+        else 2
+    end as tier_pression
+from {base} b
+where ({population}) and {sample}
+"""
+
+# Les fenetres que la couche derivee precalcule : les trois phases, et les fenetres de
+# robustesse des pre-inscriptions. Une autre fenetre se calcule en direct.
+WINDOWS = sorted({*PHASES.values(), (210, 3000), (1800, 4500)})
 
 
 @dataclass(frozen=True)
@@ -519,34 +542,74 @@ def build_subjects(
         "confirmation": f"start >= {cut}",
         "tout": "true",
     }[sample]
-    sql = SUBJECTS_SQL.format(t0=t0, t1=t1, population=population, sample=where)
-    # Cache de l'EXPLORATION seule : sur 47 576 parties, construire la table coute ~10 min, et
-    # le criblage, les explorations et les robustesses la relisent des dizaines de fois. Jamais
-    # la confirmation : lue une fois par hypothese, elle n'y gagnerait rien, et sa copie sur disque
-    # serait une lecture hors du journal. La cle couvre la requete ET l'etat des donnees.
-    cache = _subjects_cache(data_dir, sql) if sample == "exploration" and data_dir else None
-    if cache is not None and cache.exists():
-        con.execute(f"create or replace table subjects as select * from read_parquet('{cache}')")
+    derived = _derived_path(data_dir, t0, t1) if data_dir else None
+    if derived is not None and _derived_fresh(data_dir, derived, t0, t1):
+        base = f"read_parquet('{derived}')"
     else:
-        con.execute(sql)
-        if cache is not None:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            con.execute(f"copy subjects to '{cache}' (format parquet)")
+        if derived is not None and derived.exists():
+            print(
+                f"couche derivee perimee pour ]{t0}, {t1}] : calcul direct (ofa analyze derive)",
+                file=sys.stderr,
+            )
+        con.execute(BASE_SQL.format(t0=t0, t1=t1))
+        base = "subjects_base"
+    con.execute(FINAL_SQL.format(base=base, population=population, sample=where))
     return con.execute("select count(*) from subjects").fetchone()[0]
 
 
-def _subjects_cache(root: Path, sql: str) -> Path:
-    """data/cache/subjects/<empreinte>.parquet.
-
-    L'empreinte est celle de la requete et de chaque fichier lu (chemin, taille, date) : une
-    re-sim, un rating ou une normalisation de plus change la cle, et l'ancien cache est ignore.
-    """
-    h = hashlib.sha256(sql.encode())
+def _fingerprint(root: Path, t0: int, t1: int) -> str:
+    """Empreinte de la requete de base et de chaque fichier lu (chemin, taille, date)."""
+    h = hashlib.sha256(BASE_SQL.format(t0=t0, t1=t1).encode())
     for rel in sorted(VIEWS.values()):
         for f in sorted((root / rel).rglob("*.parquet")):
             st = f.stat()
             h.update(f"{f}|{st.st_size}|{st.st_mtime_ns}".encode())
-    return root / "cache" / "subjects" / f"{h.hexdigest()[:24]}.parquet"
+    return h.hexdigest()
+
+
+def _derived_path(root: Path, t0: int, t1: int) -> Path:
+    return root / "derived" / "subjects" / f"{t0}_{t1}.parquet"
+
+
+def _derived_fresh(root: Path, path: Path, t0: int, t1: int) -> bool:
+    stamp = path.with_suffix(".empreinte")
+    return path.exists() and stamp.exists() and stamp.read_text() == _fingerprint(root, t0, t1)
+
+
+def derive(cfg: Config) -> list[dict]:
+    """Precalcule la base des sujets pour chaque fenetre de WINDOWS (ADR-0014).
+
+    Toutes les parties, exploration ET confirmation : c'est une couche de donnees comme
+    data/resim, pas une lecture. Aucun effet n'y est calcule ; la garde de la confirmation reste
+    le journal des lectures.
+    """
+    out = []
+    for t0, t1 in WINDOWS:
+        path = _derived_path(cfg.data_dir, t0, t1)
+        if _derived_fresh(cfg.data_dir, path, t0, t1):
+            out.append({"fenetre": [t0, t1], "etat": "a jour"})
+            continue
+        started = time.monotonic()
+        # AVANT le calcul : une re-sim arrivee pendant ne doit pas passer pour couverte
+        empreinte = _fingerprint(cfg.data_dir, t0, t1)
+        con = connect(cfg)
+        con.execute(BASE_SQL.format(t0=t0, t1=t1))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        con.execute(f"copy subjects_base to '{tmp}' (format parquet)")
+        lignes = con.execute("select count(*) from subjects_base").fetchone()[0]
+        con.close()
+        tmp.replace(path)
+        path.with_suffix(".empreinte").write_text(empreinte)
+        out.append(
+            {
+                "fenetre": [t0, t1],
+                "etat": "calculee",
+                "lignes": lignes,
+                "secondes": round(time.monotonic() - started, 1),
+            }
+        )
+    return out
 
 
 def cells(

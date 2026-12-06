@@ -375,6 +375,11 @@ def cmd_analyze(args) -> int:
             return 1
         return 0
 
+    if args.action == "derive":
+        for r in analyze.derive(cfg):
+            print(json.dumps(r, ensure_ascii=False))
+        return 0
+
     if args.action == "report":
         for r in analyze.reads(root):
             print(json.dumps(r, ensure_ascii=False))
@@ -508,8 +513,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("analyze", help="moteur d'analyse : criblage, hypotheses, fiches (J5)")
     p.add_argument(
         "action",
-        choices=["screen", "explore", "confirm", "card", "report"],
-        help="screen = criblage sur l'exploration ; report = journal des lectures",
+        choices=["screen", "explore", "confirm", "card", "report", "derive"],
+        help="screen = criblage sur l'exploration ; report = journal des lectures ;"
+        " derive = precalcule la base des sujets (ADR-0014)",
     )
     p.add_argument(
         "hypothese", nargs="?", help="id de la pre-inscription (findings/prereg/<id>.yaml)"
